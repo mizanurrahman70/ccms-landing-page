@@ -298,3 +298,17 @@
 @media (prefers-reduced-motion: reduce) {
   .lx-intro, .lx-door { display: none; }
 }
+
+/* ---------- Rocket take-off from the launch button ---------- */
+.fly-rocket {
+  position: fixed; z-index: 70; pointer-events: none; color: #F2D27A;
+  transform-origin: center; will-change: transform;
+  filter: drop-shadow(0 0 2px rgba(242,210,122,.9)) drop-shadow(0 6px 10px rgba(28,77,46,.35));
+}
+.fly-rocket svg { display: block; width: 100%; height: 100%; }
+.fly-rocket svg path { fill: rgba(47,107,64,.95); }
+.fly-puff {
+  position: fixed; z-index: 69; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(234,248,239,.8) 45%, rgba(185,242,209,0) 72%);
+}
+.fly-puff.hot { background: radial-gradient(circle, #FFF8DE 0%, rgba(242,210,122,.9) 30%, rgba(234,248,239,.6) 55%, rgba(185,242,209,0) 72%); }

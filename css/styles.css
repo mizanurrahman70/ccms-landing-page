@@ -40,7 +40,7 @@ img { max-width: 100%; display: block; }
 .lp {
   position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 48px 24px 96px; text-align: center;
+  padding: 48px 24px; text-align: center;
 }
 .lp-bg {
   position: absolute; inset: 0; z-index: -1;
@@ -86,17 +86,17 @@ img { max-width: 100%; display: block; }
 /* ---------- Launch button ---------- */
 .launch-btn {
   display: inline-flex; align-items: center; gap: 12px;
-  min-height: 64px; padding: 0 34px 0 28px; border: 0; border-radius: 16px;
-  font-family: var(--display); font-size: 22px; font-weight: 700; color: #fff; cursor: pointer;
+  min-height: 108px; padding: 0 84px 0 70px; border: 0; border-radius: 28px; gap: 20px;
+  font-family: var(--display); font-size: 44px; font-weight: 700; color: #fff; cursor: pointer;
   background: linear-gradient(180deg, #3A7E4E 0%, #2F6B40 100%);
-  box-shadow: 0 4px 0 #1C4D2E, 0 14px 28px -12px rgba(28,77,46,.6);
+  box-shadow: 0 8px 0 #1C4D2E, 0 26px 44px -12px rgba(28,77,46,.6);
   transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
 }
 .launch-btn svg { color: var(--gold-l); flex: none; transition: transform .3s ease; }
 .launch-btn:hover { background: linear-gradient(180deg, #357548 0%, #2A613A 100%); }
 .launch-btn:hover svg { transform: translate(2px, -2px); }
-.launch-btn:active, .launch-btn.is-pressing { transform: translateY(3px); box-shadow: 0 1px 0 #1C4D2E, 0 6px 14px -8px rgba(28,77,46,.6); }
-.launch-btn.is-pressing svg { transform: translate(14px, -14px); opacity: 0; transition: transform .5s ease-in, opacity .5s ease-in; }
+.launch-btn:active, .launch-btn.is-pressing { transform: translateY(7px); box-shadow: 0 1px 0 #1C4D2E, 0 6px 14px -8px rgba(28,77,46,.6); }
+.launch-btn.is-pressing svg { opacity: 0; transition: none; } /* the flying copy takes over */
 .launch-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
 /* ---------- Footer line ---------- */
@@ -110,11 +110,12 @@ img { max-width: 100%; display: block; }
 .lp-foot a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
 @media (max-width: 640px) {
-  .lp { padding: 40px 20px 120px; }
+  .lp { padding: 40px 20px; }
   .lp-logo { width: 96px; height: 96px; margin-bottom: 22px; }
   .lp-org { font-size: 15px; }
   .lp-lead { font-size: 17px; margin-bottom: 30px; }
-  .launch-btn { width: 100%; justify-content: center; font-size: 20px; min-height: 60px; }
+  .launch-btn { width: 100%; justify-content: center; font-size: 34px; min-height: 88px; padding: 0 24px; border-radius: 24px; }
+  .launch-btn svg { width: 34px; height: 34px; }
   .lp-guest { margin-top: 30px; }
   .lp-guest strong { font-size: 16px; }
   .lp-foot { font-size: 13px; }
