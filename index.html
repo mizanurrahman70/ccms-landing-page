@@ -68,14 +68,24 @@
       </p>
 
       <div class="hero-actions fade-up d4">
-        <button type="button" id="launchBtn" class="btn btn-primary launch-btn">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2D27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>
-          অ্যাপ উদ্বোধন করুন
-        </button>
-        <a class="btn btn-ghost" data-webapp-link href="https://www.dncrp.com/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          ওয়েব ভার্সন ব্যবহার করুন
-        </a>
+        <div class="launch-wrap">
+          <span class="launch-aura" aria-hidden="true"></span>
+          <button type="button" id="launchBtn" class="launch-btn" aria-label="অ্যাপ উদ্বোধন করুন">
+            <span class="lb-border" aria-hidden="true"></span>
+            <span class="lb-body" aria-hidden="true"><span class="lb-shine"></span></span>
+            <span class="lb-seal" aria-hidden="true">
+              <span class="lb-ripple"></span><span class="lb-ripple r2"></span>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/><path d="M8.12 8.12L12 12"/></svg>
+            </span>
+            <span class="lb-text" aria-hidden="true">
+              <small>বিশেষ উদ্বোধনী অভিজ্ঞতা</small>
+              <strong>অ্যাপ উদ্বোধন করুন</strong>
+            </span>
+            <span class="lb-arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+        </div>
       </div>
 
       <div class="hero-trust fade-up d5">
@@ -316,15 +326,6 @@
             <strong>Google Play</strong>
           </span>
         </a>
-        <div class="qr-group">
-          <div class="qr-box" id="qrBox">
-            <div class="qr-placeholder">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>
-              QR কোড
-            </div>
-          </div>
-          <span class="qr-text">ক্যামেরা দিয়ে স্ক্যান করে সরাসরি ডাউনলোড করুন</span>
-        </div>
       </div>
     </div>
 
@@ -431,10 +432,6 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
         এখনই অ্যাপ ডাউনলোড করুন
       </a>
-      <button type="button" class="lx-btn ghost" id="replayLaunch">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
-        আবার দেখুন
-      </button>
     </div>
     <div class="lx-credit">
       <img src="assets/media/inaugurator.jpg" alt="" width="54" height="54">
