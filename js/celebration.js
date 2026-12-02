@@ -242,57 +242,10 @@
     if (!keepScroll) btn.focus({ preventScroll: true });
   }
 
-  /* ---------- Rocket take-off: the button's rocket grows big and flies away ---------- */
-  function flyRocket(done) {
-    var icon = btn.querySelector('svg');
-    if (!icon || reduced || !icon.animate) { done(); return; }
-    var r = icon.getBoundingClientRect();
-    var rocket = document.createElement('div');
-    rocket.className = 'fly-rocket';
-    rocket.setAttribute('aria-hidden', 'true');
-    rocket.appendChild(icon.cloneNode(true));
-    rocket.style.left = r.left + 'px'; rocket.style.top = r.top + 'px';
-    rocket.style.width = r.width + 'px'; rocket.style.height = r.height + 'px';
-    document.body.appendChild(rocket);
-
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var big = Math.min(vw, vh) < 700 ? 6 : 8;
-    var cx = vw / 2 - (r.left + r.width / 2), cy = vh / 2 - (r.top + r.height / 2);
-    var ex = vw - r.left + 260, ey = -(r.top + 360);   // off the top-right corner
-
-    var anim = rocket.animate([
-      { transform: 'translate(0,0) scale(1)', easing: 'cubic-bezier(.2,.8,.3,1)' },
-      { transform: 'translate(' + cx + 'px,' + cy + 'px) scale(' + big + ')', offset: 0.42, easing: 'ease-in-out' },
-      { transform: 'translate(' + (cx - 10) + 'px,' + (cy + 12) + 'px) scale(' + (big + 0.3) + ')', offset: 0.55, easing: 'cubic-bezier(.6,0,.9,.5)' },
-      { transform: 'translate(' + ex + 'px,' + ey + 'px) scale(' + (big + 4) + ')' }
-    ], { duration: 1700, fill: 'forwards' });
-
-    // smoke and flame from the exhaust (bottom-left of the rocket)
-    var start = performance.now();
-    var trail = setInterval(function () {
-      var b = rocket.getBoundingClientRect();
-      var t = (performance.now() - start) / 1700;
-      var size = Math.max(14, b.width * (t > 0.5 ? 0.55 : 0.35));
-      var puff = document.createElement('span');
-      puff.className = 'fly-puff' + (t > 0.5 ? ' hot' : '');
-      puff.style.width = puff.style.height = size + 'px';
-      puff.style.left = (b.left + b.width * 0.12 - size / 2) + 'px';
-      puff.style.top = (b.bottom - b.height * 0.12 - size / 2) + 'px';
-      document.body.appendChild(puff);
-      puff.animate([
-        { transform: 'scale(.5)', opacity: 0.95 },
-        { transform: 'translate(' + (-size * 0.3) + 'px,' + (size * 0.4) + 'px) scale(2.2)', opacity: 0 }
-      ], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { puff.remove(); };
-    }, 28);
-
-    anim.onfinish = function () { clearInterval(trail); rocket.remove(); };
-    setTimeout(done, 1450); // open the ceremony as the rocket leaves the screen
-  }
-
   btn.addEventListener('click', function () {
     if (btn.classList.contains('is-pressing')) return;
     btn.classList.add('is-pressing');
-    flyRocket(function () { btn.classList.remove('is-pressing'); open(); });
+    setTimeout(function () { btn.classList.remove('is-pressing'); open(); }, 450);
   });
 
   closeBtn.addEventListener('click', function () { close(); });
