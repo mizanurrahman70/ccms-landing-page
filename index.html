@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/launch.css">
 </head>
 <body>
 <a class="skip-link" href="#main">মূল বিষয়বস্তুতে যান</a>
@@ -112,6 +113,38 @@
         অভিযোগের অবস্থা জানুন
       </div>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OFFICIAL INAUGURATOR ============ -->
+<section id="inaugurator" class="inaug" aria-labelledby="inaug-title">
+  <div class="inaug-bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="inaug-card reveal">
+      <span class="inaug-corner tl" aria-hidden="true"></span>
+      <span class="inaug-corner tr" aria-hidden="true"></span>
+      <span class="inaug-corner bl" aria-hidden="true"></span>
+      <span class="inaug-corner br" aria-hidden="true"></span>
+
+      <div class="inaug-portrait">
+        <div class="inaug-ring" aria-hidden="true"></div>
+        <div class="inaug-frame">
+          <img src="assets/media/inaugurator.jpg" alt="খন্দকার আব্দুল মুক্তাদির" width="720" height="720" loading="lazy">
+        </div>
+        <span class="inaug-seal" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+      </div>
+
+      <div class="inaug-text">
+        <span class="inaug-eyebrow">Official Inaugurator</span>
+        <h2 id="inaug-title" class="inaug-heading">শুভ উদ্বোধন করবেন</h2>
+        <div class="inaug-divider" aria-hidden="true"><span></span></div>
+        <p class="inaug-name">খন্দকার আব্দুল মুক্তাদির</p>
+        <p class="inaug-role">মাননীয় মন্ত্রী</p>
+        <p class="inaug-org">বাণিজ্য মন্ত্রণালয়<br>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>
       </div>
     </div>
   </div>
@@ -372,31 +405,63 @@
 </footer>
 
 <!-- ============ LAUNCH CELEBRATION OVERLAY ============ -->
-<div id="launchOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="অ্যাপের শুভ উদ্বোধন" hidden>
-  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+<div id="launchOverlay" class="lx" role="dialog" aria-modal="true" aria-label="অ্যাপের শুভ উদ্বোধন" hidden>
+  <div class="lx-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="lx-grid" aria-hidden="true"></div>
+  <canvas class="lx-sky" id="lxSky" aria-hidden="true"></canvas>
 
-  <button type="button" class="close-btn" id="closeOverlay" aria-label="বন্ধ করুন">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
-  </button>
-
-  <div class="ov-content">
-    <p class="ov-kicker ov-text t0">OFFICIAL MOBILE APP</p>
-    <div class="ov-icon-wrap">
-      <div class="rays" aria-hidden="true"></div>
-      <div class="halo" aria-hidden="true"></div>
-      <div class="halo-2" aria-hidden="true"></div>
-      <div class="ov-icon">
-        <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+  <!-- Reveal stage -->
+  <div class="lx-stage">
+    <p class="lx-kicker">Official Mobile App</p>
+    <div class="lx-medal">
+      <svg class="lx-orbit" viewBox="0 0 300 300" aria-hidden="true">
+        <defs><path id="lxOrbitPath" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"/></defs>
+        <text><textPath href="#lxOrbitPath" textLength="800" lengthAdjust="spacing">জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর • DNCRP • জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর • DNCRP •</textPath></text>
+      </svg>
+      <span class="lx-pulse" aria-hidden="true"></span>
+      <span class="lx-pulse p2" aria-hidden="true"></span>
+      <div class="lx-medal-ring" aria-hidden="true"></div>
+      <div class="lx-medal-face"><img id="lxLogo" src="assets/logo.png" alt="অ্যাপের লোগো"></div>
+    </div>
+    <h2 class="lx-title">শুভ উদ্বোধন!</h2>
+    <div class="lx-ornament" aria-hidden="true"><span></span></div>
+    <p class="lx-sub">জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তরের মোবাইল অ্যাপ এখন সবার জন্য উন্মুক্ত!</p>
+    <div class="lx-actions">
+      <a class="lx-btn gold" id="overlayDownload" href="#download">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        এখনই অ্যাপ ডাউনলোড করুন
+      </a>
+      <button type="button" class="lx-btn ghost" id="replayLaunch">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
+        আবার দেখুন
+      </button>
+    </div>
+    <div class="lx-credit">
+      <img src="assets/media/inaugurator.jpg" alt="" width="54" height="54">
+      <div>
+        <small>উদ্বোধন করলেন</small>
+        <strong>খন্দকার আব্দুল মুক্তাদির</strong>
+        <span>মাননীয় মন্ত্রী, বাণিজ্য মন্ত্রণালয়</span>
       </div>
     </div>
-
-    <h2 class="ov-title ov-text t1">শুভ উদ্বোধন!</h2>
-    <p class="ov-sub ov-text t2">জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তরের মোবাইল অ্যাপ এখন সবার জন্য উন্মুক্ত!</p>
-    <a class="btn dl-btn ov-text t3" id="overlayDownload" href="#download">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-      এখনই অ্যাপ ডাউনলোড করুন
-    </a>
   </div>
+
+  <!-- Curtains + ribbon intro -->
+  <div class="lx-door left" aria-hidden="true"><span class="lx-door-emblem"></span></div>
+  <div class="lx-door right" aria-hidden="true"><span class="lx-door-emblem"></span></div>
+  <div class="lx-intro" aria-hidden="true">
+    <p class="lx-intro-label">উদ্বোধনী মুহূর্ত</p>
+    <div class="lx-count"><span id="lxCount"></span></div>
+    <div class="lx-ribbon"><span class="half l"></span><span class="half r"></span></div>
+    <div class="lx-bow"></div>
+    <div class="lx-slash"></div>
+  </div>
+  <canvas class="lx-confetti" id="lxConfetti" aria-hidden="true"></canvas>
+  <div class="lx-flash" aria-hidden="true"></div>
+
+  <button type="button" class="lx-close" id="closeOverlay" aria-label="বন্ধ করুন">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+  </button>
 </div>
 
 <script src="js/config.js"></script>

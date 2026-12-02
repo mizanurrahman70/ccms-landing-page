@@ -23,5 +23,6 @@ window.SITE_CONFIG = {
 
   // If you have a ready-made QR image, put it at assets/qr.png and set this true.
   // Otherwise a QR code is generated from playStoreUrl.
+  appLogo: "assets/ccms-logo.png",   // CCMS app logo shown in the launch celebration (falls back to assets/logo.png)
   useQrImage: false
 };

@@ -5,6 +5,7 @@ Drop the real files here. The page detects them automatically. Until then it sho
 | File | Used for |
 |---|---|
 | `logo.png` | Header and footer logo (official DNCRP logo) |
+| `ccms-logo.png` | CCMS app logo shown in the centre of the launch celebration. Square PNG, transparent or white background, 512×512 or larger. Until it exists the DNCRP logo is used. |
 | `qr.png` (optional) | Ready-made QR code. Set `useQrImage: true` in `js/config.js` to use it. Otherwise a QR is generated from `playStoreUrl`. |
 | `screens/home.svg` | Hero phone and the middle preview phone |
 | `screens/complaint.svg` | Preview: complaint submission |
