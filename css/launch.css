@@ -70,7 +70,7 @@
 .lx.is-showcase .lx-show { visibility: visible; }
 .show-grid {
   min-height: 100%; max-width: 1200px; margin: 0 auto; padding: 56px 48px;
-  display: grid; grid-template-columns: auto minmax(0, 580px); justify-content: center; align-items: center;
+  display: grid; grid-template-columns: auto minmax(0, 640px); justify-content: center; align-items: center;
   gap: clamp(56px, 8vw, 128px);
 }
 
@@ -177,10 +177,39 @@
 .show-copy { display: flex; flex-direction: column; align-items: flex-start; }
 .show-copy > * { opacity: 0; }
 .lx.is-present .show-copy > * { animation: lxRise 1s var(--ease-out) forwards; }
-.lx.is-present .show-copy > :nth-child(2) { animation-delay: .12s; }
-.lx.is-present .show-copy > :nth-child(3) { animation-delay: .28s; }
-.lx.is-present .show-copy > :nth-child(4) { animation-delay: .4s; }
+.lx.is-present .show-copy > :nth-child(2) { animation-delay: .22s; }
+.lx.is-present .show-copy > :nth-child(3) { animation-delay: .32s; }
+.lx.is-present .show-copy > :nth-child(4) { animation-delay: .46s; }
+.lx.is-present .show-copy > :nth-child(5) { animation-delay: .56s; }
 @keyframes lxRise { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
+
+/* "শুভ উদ্বোধন" — a small gold ribbon banner that unfurls from its centre, echoing the cut ribbon */
+.show-hello { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 22px; }
+.hello-wrap { display: inline-flex; filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
+.hello-ribbon {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 34px 10px;
+  font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.35; color: var(--forest-900);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%, rgba(122,90,30,.18)),
+    var(--gold-metal);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); /* swallow-tail ends */
+}
+.hello-ribbon::after { /* one glint once it has unfurled */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%;
+  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0));
+  transform: translateX(-140%) skewX(-18deg);
+}
+.hello-star { color: var(--gold-700); flex-shrink: 0; }
+.lx.is-present .hello-ribbon { animation: helloUnfurl 1s var(--ease-out) .1s both; }
+.lx.is-present .hello-ribbon::after { animation: helloGlint 1.2s var(--ease-io) 1s both; }
+@keyframes helloUnfurl {
+  from { clip-path: polygon(50% 0, 50% 0, 50% 50%, 50% 100%, 50% 100%, 50% 50%); }
+  to   { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); }
+}
+@keyframes helloGlint { to { transform: translateX(360%) skewX(-18deg) } }
+.hello-date { display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 500; line-height: 1.4; color: var(--ivory-80); }
+.hello-date svg { color: var(--gold-400); flex-shrink: 0; }
 
 .show-label {
   display: inline-flex; align-items: center; gap: 12px; padding: 5px 16px 5px 5px; border-radius: 999px;
@@ -210,10 +239,10 @@
   opacity: 0;
 }
 .lx.is-present .show-features li { animation: lxSlide .8s var(--ease-out) forwards; }
-.lx.is-present .show-features li:nth-child(1) { animation-delay: .55s; }
-.lx.is-present .show-features li:nth-child(2) { animation-delay: .67s; }
-.lx.is-present .show-features li:nth-child(3) { animation-delay: .79s; }
-.lx.is-present .show-features li:nth-child(4) { animation-delay: .91s; }
+.lx.is-present .show-features li:nth-child(1) { animation-delay: .7s; }
+.lx.is-present .show-features li:nth-child(2) { animation-delay: .82s; }
+.lx.is-present .show-features li:nth-child(3) { animation-delay: .94s; }
+.lx.is-present .show-features li:nth-child(4) { animation-delay: 1.06s; }
 @keyframes lxSlide { from { opacity: 0; transform: translateX(18px) } to { opacity: 1; transform: none } }
 .ft-icon {
   flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
@@ -246,12 +275,15 @@
   .lx-show { --ph-h: min(430px, 54vh); --ry: 0deg; }
   .show-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 40px; padding: 76px 20px 44px; }
   .show-copy { align-items: center; text-align: center; }
+  .show-hello { justify-content: center; }
   .show-desc { margin-left: auto; margin-right: auto; }
   .show-features { text-align: left; }
 }
 @media (max-width: 640px) {
   .lx-close { top: 14px; right: 14px; width: 44px; height: 44px; }
   .show-label { font-size: 13.5px; }
+  .show-hello { flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .hello-ribbon { font-size: 20px; padding: 7px 30px 9px; }
   .show-title { font-size: clamp(28px, 8vw, 36px); margin-top: 20px; }
   .show-desc { font-size: 16px; }
   .show-features { margin-top: 26px; }
