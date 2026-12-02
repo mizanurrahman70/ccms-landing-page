@@ -110,8 +110,9 @@ img { max-width: 100%; display: block; }
 .lp-inner > :nth-child(2) { animation-delay: .5s; }
 .lp-inner > :nth-child(3) { animation-delay: .6s; }
 .lp-inner > :nth-child(5) { animation-delay: 1.15s; }
-.lp-inner > :nth-child(6) { animation-delay: 1.3s; }
-.lp-inner > :nth-child(7) { animation-delay: 1.5s; }
+.lp-inner > :nth-child(6) { animation-delay: 1.25s; }
+.lp-inner > :nth-child(7) { animation-delay: 1.4s; }
+.lp-inner > :nth-child(8) { animation-delay: 1.6s; }
 
 /* Logo seal */
 .lp-emblem { position: relative; width: 168px; height: 168px; margin-bottom: 26px; display: flex; align-items: center; justify-content: center; }
@@ -140,7 +141,13 @@ img { max-width: 100%; display: block; }
 .lp-title span:nth-child(2) { animation-delay: .87s; color: var(--g-600); }
 .lp-title span:nth-child(3) { animation-delay: .99s; }
 @keyframes wordIn { from { opacity: 0; transform: translateY(26px); filter: blur(8px) } to { opacity: 1; transform: none; filter: none } }
-.lp-lead { margin: 16px 0 56px; max-width: 640px; font-size: 20px; line-height: 1.6; color: #3B5647; }
+.lp-lead { margin: 16px 0 20px; max-width: 640px; font-size: 20px; line-height: 1.6; color: #3B5647; }
+.lp-date {
+  margin: 0 0 48px; display: inline-flex; align-items: center; gap: 10px; padding: 9px 20px; border-radius: 10px;
+  font-family: var(--display); font-weight: 500; font-size: 19px; color: var(--text);
+  background: #fff; border: 1px solid rgba(58,122,76,.2);
+}
+.lp-date svg { color: var(--g-600); flex-shrink: 0; }
 
 /* ---------- Launch button ---------- */
 .lp-cta { position: relative; display: inline-flex; }
@@ -214,7 +221,8 @@ img { max-width: 100%; display: block; }
   .lp-emblem { width: 136px; height: 136px; margin-bottom: 20px; }
   .lp-logo { width: 106px; height: 106px; }
   .lp-org { font-size: 16px; }
-  .lp-lead { font-size: 17px; margin-bottom: 32px; }
+  .lp-lead { font-size: 17px; margin-bottom: 16px; }
+  .lp-date { font-size: 16px; padding: 8px 16px; margin-bottom: 30px; }
   .lp-cta { width: 100%; }
   .launch-btn { width: 100%; min-width: 0; font-size: 58px; min-height: 136px; padding: 0 24px; }
   .lp-halo { border-radius: 36px; }
@@ -230,7 +238,8 @@ img { max-width: 100%; display: block; }
   .lp-logo { width: 104px; height: 104px; }
   .lp-rule { margin: 10px 0 12px; }
   .lp-title { font-size: clamp(40px, 5.4vw, 60px); }
-  .lp-lead { margin: 12px 0 28px; font-size: 18px; }
+  .lp-lead { margin: 12px 0 14px; font-size: 18px; }
+  .lp-date { margin-bottom: 26px; }
   .launch-btn { min-width: 520px; min-height: 140px; font-size: 72px; }
   .lp-guest { margin-top: 30px; }
 }

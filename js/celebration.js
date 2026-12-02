@@ -24,8 +24,8 @@
   appLogo.onload = function () { logoEl.src = appLogo.src; logoEl.alt = 'CCMS অ্যাপের লোগো'; };
   appLogo.src = cfg.appLogo || 'assets/ccms-logo.png';
 
-  var GOLD = ['#F2D27A', '#D9B45A', '#FFF3C4'];
-  var PALETTE = ['#F2D27A', '#D9B45A', '#FFF3C4', '#B9F2D1', '#65B99A', '#4B925D', '#FFFFFF'];
+  var GOLD = ['#D9A21B', '#C9A23A', '#E8B931'];
+  var PALETTE = ['#D9A21B', '#E8B931', '#C9A23A', '#2F8F5A', '#1C7C4A', '#4B925D', '#E03A3E'];
   var W = 0, H = 0, DPR = 1;
   var rockets = [], sparks = [], flashes = [], pieces = [];
   var raf = 0, last = 0, timers = [], intervals = [];
@@ -91,16 +91,16 @@
     sctx.globalCompositeOperation = 'destination-out';
     sctx.fillStyle = 'rgba(0,0,0,0.22)';
     sctx.fillRect(0, 0, W, H);
-    sctx.globalCompositeOperation = 'lighter';
+    sctx.globalCompositeOperation = 'source-over';
 
     var i, r, s, f;
     for (i = rockets.length - 1; i >= 0; i--) {
       r = rockets[i];
       var px = r.x, py = r.y;
       r.x += r.vx * dt; r.y += r.vy * dt; r.vy += r.g * dt;
-      sctx.strokeStyle = 'rgba(255,243,196,0.9)'; sctx.lineWidth = 2;
+      sctx.strokeStyle = 'rgba(201,162,58,0.9)'; sctx.lineWidth = 2;
       sctx.beginPath(); sctx.moveTo(px, py); sctx.lineTo(r.x, r.y); sctx.stroke();
-      if (Math.random() < 0.5) addSpark(r.x, r.y, rand(-0.4, 0.4), rand(0.5, 1.2), '#F2D27A', 0.05, 0.96, 0.02);
+      if (Math.random() < 0.5) addSpark(r.x, r.y, rand(-0.4, 0.4), rand(0.5, 1.2), '#D9A21B', 0.05, 0.96, 0.02);
       if (r.vy >= -0.4) { explode(r); rockets.splice(i, 1); }
     }
     for (i = sparks.length - 1; i >= 0; i--) {
@@ -119,8 +119,8 @@
     for (i = flashes.length - 1; i >= 0; i--) {
       f = flashes[i];
       var grd = sctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.size);
-      grd.addColorStop(0, 'rgba(255,246,214,' + (0.35 * f.life) + ')');
-      grd.addColorStop(1, 'rgba(255,246,214,0)');
+      grd.addColorStop(0, 'rgba(242,210,122,' + (0.3 * f.life) + ')');
+      grd.addColorStop(1, 'rgba(242,210,122,0)');
       sctx.fillStyle = grd;
       sctx.fillRect(f.x - f.size, f.y - f.size, f.size * 2, f.size * 2);
       f.life -= 0.08 * dt;

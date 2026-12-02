@@ -4,8 +4,8 @@
              logo medallion reveal + canvas fireworks & confetti
    ========================================================= */
 .lx {
-  position: fixed; inset: 0; z-index: 60; overflow: hidden; isolation: isolate; color: #fff;
-  background: radial-gradient(120% 90% at 50% 42%, #1D5131 0%, #0F2E1B 48%, #061509 100%);
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; isolation: isolate; color: #1C4D2E;
+  background: linear-gradient(180deg, #E6F6EC 0%, #F4FBF6 45%, #FFFFFF 100%);
 }
 .lx[hidden] { display: none; }
 .lx.is-open { animation: lxFade .45s ease both; }
@@ -14,21 +14,14 @@
 .lx.lx-reset, .lx.lx-reset * { transition: none !important; animation: none !important; }
 
 /* ---------- Atmosphere ---------- */
-.lx-aurora { position: absolute; inset: -25%; z-index: 0; filter: blur(80px); opacity: .35; transition: opacity 1.8s ease; }
-.lx.is-reveal .lx-aurora { opacity: .9; }
-.lx-aurora span { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
-.lx-aurora span:nth-child(1) { width: 60vmax; height: 60vmax; left: 4%; top: 6%; background: radial-gradient(circle, rgba(47,143,90,.9), transparent 65%); animation: lxDrift1 19s ease-in-out infinite alternate; }
-.lx-aurora span:nth-child(2) { width: 52vmax; height: 52vmax; right: 2%; top: 26%; background: radial-gradient(circle, rgba(101,185,154,.55), transparent 65%); animation: lxDrift2 23s ease-in-out infinite alternate; }
-.lx-aurora span:nth-child(3) { width: 40vmax; height: 40vmax; left: 34%; bottom: 0; background: radial-gradient(circle, rgba(217,180,90,.45), transparent 65%); animation: lxDrift3 17s ease-in-out infinite alternate; }
-@keyframes lxDrift1 { to { transform: translate(14vw, 8vh) scale(1.15) } }
-@keyframes lxDrift2 { to { transform: translate(-12vw, -10vh) scale(.9) } }
-@keyframes lxDrift3 { to { transform: translate(-8vw, -14vh) scale(1.2) } }
-.lx-grid {
-  position: absolute; inset: 0; z-index: 1;
-  background-image: radial-gradient(rgba(242,210,122,.16) 1px, transparent 1px); background-size: 28px 28px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 0%, transparent 70%);
-          mask-image: radial-gradient(ellipse at 50% 45%, #000 0%, transparent 70%);
-}
+.lx-aurora { position: absolute; inset: 0; z-index: 0; }
+.lx-aurora span { position: absolute; border-radius: 50%; filter: blur(80px); }
+.lx-aurora span:nth-child(1) { width: 52vw; height: 52vw; left: -14vw; top: -18vw; background: rgba(101,185,154,.5); animation: lxDrift1 18s ease-in-out infinite alternate; }
+.lx-aurora span:nth-child(2) { width: 44vw; height: 44vw; right: -12vw; bottom: -12vw; background: rgba(242,210,122,.34); animation: lxDrift2 22s ease-in-out infinite alternate; }
+.lx-aurora span:nth-child(3) { width: 36vw; height: 36vw; right: 4vw; top: -10vw; background: rgba(185,242,209,.55); animation: lxDrift3 26s ease-in-out infinite alternate; }
+@keyframes lxDrift1 { to { transform: translate(10vw, 8vh) scale(1.1) } }
+@keyframes lxDrift2 { to { transform: translate(-7vw, -5vh) } }
+@keyframes lxDrift3 { to { transform: translate(-14vw, 12vh) scale(1.15) } }
 .lx-sky, .lx-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lx-sky { z-index: 2; }
 .lx-confetti { z-index: 7; }
@@ -142,12 +135,12 @@
 /* ---------- Close ---------- */
 .lx-close {
   position: absolute; top: 22px; right: 22px; z-index: 9; width: 48px; height: 48px; border-radius: 50%;
-  border: 1px solid rgba(242,210,122,.45); background: rgba(6,21,9,.35); color: #fff; cursor: pointer;
+  border: 1px solid rgba(58,122,76,.2); background: #fff; color: #1C4D2E; cursor: pointer;
   display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);
   transition: background .2s ease, transform .2s ease;
 }
-.lx-close:hover { background: rgba(242,210,122,.2); transform: rotate(90deg); }
-.lx-close:focus-visible, .lx-btn:focus-visible { outline: 3px solid #F2D27A; outline-offset: 3px; }
+.lx-close:hover { background: #EAF8EF; transform: rotate(90deg); }
+.lx-close:focus-visible, .lx-btn:focus-visible { outline: 3px solid #3A7A4C; outline-offset: 3px; }
 
 /* ---------- Reveal stage ---------- */
 .lx-stage {
@@ -161,6 +154,7 @@
 .lx.is-reveal .lx-stage > .lx-medal   { animation: lxMedalIn 1.4s cubic-bezier(.2,1.3,.35,1) forwards; }
 .lx.is-reveal .lx-stage > .lx-title   { animation: lxTitleIn 1.2s cubic-bezier(.2,.8,.2,1) .7s forwards; }
 .lx.is-reveal .lx-stage > .lx-ornament{ animation-delay: 1.05s; }
+.lx.is-reveal .lx-stage > .lx-date    { animation-delay: 1.25s; }
 .lx.is-reveal .lx-stage > .lx-sub     { animation-delay: 1.2s; }
 .lx.is-reveal .lx-stage > .lx-actions { animation-delay: 1.45s; }
 .lx.is-reveal .lx-stage > .lx-credit  { animation-delay: 1.8s; }
@@ -176,55 +170,36 @@
 }
 
 .lx-kicker {
-  margin: 0; display: inline-flex; align-items: center; gap: 14px;
-  font-size: 13px; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; color: #F2D27A;
+  margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: 0; color: #3A7A4C;
 }
-.lx-kicker::before, .lx-kicker::after { content: ""; width: 44px; height: 1px; background: linear-gradient(90deg, transparent, #F2D27A); }
-.lx-kicker::after { background: linear-gradient(90deg, #F2D27A, transparent); }
 
-/* Logo medallion */
-.lx-medal { position: relative; width: 200px; height: 200px; margin: 62px 0 46px; flex-shrink: 0; }
-.lx-orbit { position: absolute; inset: -54px; width: calc(100% + 108px); height: calc(100% + 108px); animation: spin 38s linear infinite; }
-.lx-orbit text { fill: rgba(242,210,122,.8); font-size: 12.5px; font-weight: 600; letter-spacing: 3px; font-family: 'Hind Siliguri', sans-serif; }
-.lx-pulse { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(242,210,122,.6); animation: lxPulse 3s ease-out infinite; }
-.lx-pulse.p2 { border-color: rgba(185,242,209,.5); animation-delay: 1.5s; }
-@keyframes lxPulse { 0% { transform: scale(1); opacity: .8 } 100% { transform: scale(1.75); opacity: 0 } }
-.lx-medal-ring {
-  position: absolute; inset: -9px; border-radius: 50%;
-  background: conic-gradient(from 0deg, #FFF3C4, #C9A23A, #6E5010, #F2D27A, #FFFFFF, #B8902E, #FFF3C4);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-          mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-  animation: spin 5s linear infinite;
-  filter: drop-shadow(0 0 18px rgba(242,210,122,.55));
-}
+/* Logo */
+.lx-medal { position: relative; width: 150px; height: 150px; margin: 18px 0 14px; flex-shrink: 0; }
 .lx-medal-face {
-  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #fff; padding: 16px;
-  box-shadow: 0 30px 70px -20px rgba(0,0,0,.7), inset 0 0 0 1px rgba(201,162,58,.35);
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; padding: 8px;
+  background: #fff; border: 3px solid #D9B45A; box-shadow: 0 16px 36px -14px rgba(28,77,46,.55);
 }
 .lx-medal-face img { width: 100%; height: 100%; object-fit: contain; }
-.lx-medal-face::after { /* light sweep across the logo */
-  content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%;
-  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0));
-  transform: skewX(-18deg); animation: lxSweep 4.5s ease-in-out 2s infinite;
-}
-@keyframes lxSweep { 0%,60% { left: -60% } 100% { left: 130% } }
 
 /* Title */
 .lx-title {
-  margin: 0; font-family: var(--display); font-weight: 800; line-height: 1.05; letter-spacing: -1px;
-  font-size: clamp(54px, 8vw, 104px);
-  background: linear-gradient(100deg, #B8902E 0%, #F2D27A 22%, #FFF8DE 40%, #F2D27A 58%, #C9A23A 80%, #F7E3A6 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 12px 34px rgba(0,0,0,.45));
+  margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.15; letter-spacing: 0;
+  font-size: clamp(48px, 6.5vw, 84px); color: #1C4D2E;
 }
-.lx.is-reveal .lx-title { animation: lxTitleIn 1.2s cubic-bezier(.2,.8,.2,1) .7s forwards, lxShimmer 5s linear 2s infinite; }
-@keyframes lxShimmer { to { background-position: -220% 0 } }
 .lx-ornament { display: flex; align-items: center; gap: 12px; }
 .lx-ornament::before, .lx-ornament::after { content: ""; width: 70px; height: 1px; background: linear-gradient(90deg, transparent, #F2D27A); }
 .lx-ornament::after { background: linear-gradient(90deg, #F2D27A, transparent); }
 .lx-ornament span { width: 9px; height: 9px; background: #F2D27A; transform: rotate(45deg); box-shadow: 0 0 12px #F2D27A; }
 .lx-sub { margin: 0; max-width: 700px; font-family: var(--display); font-weight: 500; font-size: clamp(18px, 2.1vw, 25px); line-height: 1.55; color: rgba(255,255,255,.9); }
+
+/* Launch date */
+.lx-date {
+  margin: 4px 0 0; display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 22px; border-radius: 10px;
+  font-family: var(--display); font-weight: 500; font-size: clamp(17px, 1.8vw, 21px); color: #1F3A2A;
+  background: #fff; border: 1px solid rgba(58,122,76,.2);
+}
+.lx-date svg { color: #3A7A4C; flex-shrink: 0; }
 
 /* Actions */
 .lx-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
@@ -273,21 +248,17 @@
   .lx-bow::before, .lx-bow::after { top: 56px; width: 26px; height: 54px; }
   .lx-door-emblem { display: none; }
   .lx-stage { gap: 12px; padding: 64px 18px 32px; justify-content: flex-start; }
-  .lx-kicker { font-size: 11px; letter-spacing: 3px; gap: 10px; }
-  .lx-kicker::before, .lx-kicker::after { width: 24px; }
-  .lx-medal { width: 140px; height: 140px; margin: 46px 0 34px; }
-  .lx-orbit { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); }
-  .lx-orbit text { font-size: 10px; letter-spacing: 2px; }
-  .lx-medal-face { padding: 11px; }
-  .lx-title { font-size: clamp(46px, 14vw, 60px); }
+  .lx-kicker { font-size: 17px; }
+  .lx-medal { width: 110px; height: 110px; margin: 12px 0 10px; }
+  .lx-title { font-size: clamp(40px, 12vw, 56px); }
   .lx-sub { font-size: 17px; }
+  .lx-date { font-size: 16px; padding: 8px 16px; }
   .lx-actions { flex-direction: column; width: 100%; }
   .lx-btn { width: min(330px, 100%); justify-content: center; min-height: 54px; font-size: 17px; }
   .lx-credit { border-radius: 20px; padding: 10px 14px 10px 10px; }
 }
 @media (max-height: 720px) and (min-width: 641px) {
-  .lx-medal { width: 150px; height: 150px; margin: 50px 0 36px; }
-  .lx-orbit { inset: -42px; width: calc(100% + 84px); height: calc(100% + 84px); }
+  .lx-medal { width: 120px; height: 120px; margin: 10px 0 8px; }
   .lx-title { font-size: clamp(48px, 6vw, 76px); }
   .lx-stage { gap: 10px; }
 }
