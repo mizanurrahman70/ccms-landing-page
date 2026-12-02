@@ -33,13 +33,13 @@
   };
   logo.src = 'assets/logo.png';
 
-  /* Ambient light motes drifting upward, joined by faint lines like a network */
+  /* Ambient champagne light motes drifting upward, faintly joined */
   var dust = document.getElementById('lpDust');
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (dust && dust.getContext && !calm) {
     var ctx = dust.getContext('2d'), W = 0, H = 0, motes = [];
     var mouse = { x: -9999, y: -9999 };
-    var COLORS = ['242,210,122', '217,180,90', '101,185,154', '75,146,93'];
+    var COLORS = ['243,226,179', '227,200,135', '207,174,98', '77,190,134'];
     var LINK = 130;
     var size = function () {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -47,12 +47,12 @@
       dust.width = W * dpr; dust.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     var spawn = function (anyY) {
-      return { x: Math.random() * W, y: anyY ? Math.random() * H : H + 10, r: 1.2 + Math.random() * 2.4,
+      return { x: Math.random() * W, y: anyY ? Math.random() * H : H + 10, r: 0.8 + Math.random() * 1.6,
         vy: 0.12 + Math.random() * 0.3, sway: Math.random() * 6.28, c: COLORS[(Math.random() * COLORS.length) | 0],
-        a: 0.35 + Math.random() * 0.45 };
+        a: 0.25 + Math.random() * 0.45 };
     };
     size();
-    var count = Math.round(Math.min(80, W * H / 16000));
+    var count = Math.round(Math.min(70, W * H / 20000));
     for (var i = 0; i < count; i++) motes.push(spawn(true));
     window.addEventListener('resize', size);
 
@@ -75,7 +75,7 @@
           if (Math.abs(dx) > LINK || Math.abs(dy) > LINK) continue;
           d = Math.sqrt(dx * dx + dy * dy);
           if (d < LINK) {
-            ctx.strokeStyle = 'rgba(58,122,76,' + (0.16 * (1 - d / LINK)) + ')';
+            ctx.strokeStyle = 'rgba(227,200,135,' + (0.07 * (1 - d / LINK)) + ')';
             ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(n.x, n.y); ctx.stroke();
           }
         }
@@ -91,11 +91,8 @@
       requestAnimationFrame(tick);
     })();
 
-    /* soft spotlight follows the pointer */
-    var lp = document.querySelector('.lp');
     window.addEventListener('pointermove', function (e) {
       mouse.x = e.clientX; mouse.y = e.clientY;
-      if (lp) { lp.style.setProperty('--mx', e.clientX + 'px'); lp.style.setProperty('--my', e.clientY + 'px'); }
     }, { passive: true });
   }
 })();
