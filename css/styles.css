@@ -50,10 +50,11 @@ img { max-width: 100%; display: block; }
   position: absolute; inset: 0; z-index: -1; overflow: hidden;
   background: linear-gradient(180deg, #E6F6EC 0%, #F4FBF6 45%, #FFFFFF 100%);
 }
-.lp-glow { position: absolute; border-radius: 50%; filter: blur(70px); }
-.lp-glow.g1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw; background: rgba(101,185,154,.35); animation: drift1 18s ease-in-out infinite alternate; }
-.lp-glow.g2 { width: 40vw; height: 40vw; right: -10vw; bottom: -8vw; background: rgba(242,210,122,.22); animation: drift2 22s ease-in-out infinite alternate; }
-@keyframes drift1 { to { transform: translate(8vw, 6vh) } }
+.lp-glow { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; }
+.lp-glow.g1 { width: 52vw; height: 52vw; left: -14vw; top: -18vw; background: rgba(101,185,154,.5); animation: drift1 18s ease-in-out infinite alternate; }
+.lp-glow.g2 { width: 44vw; height: 44vw; right: -12vw; bottom: -12vw; background: rgba(242,210,122,.34); animation: drift2 22s ease-in-out infinite alternate; }
+.lp-glow.g3 { width: 36vw; height: 36vw; right: 4vw; top: -10vw; background: rgba(185,242,209,.55); animation: drift3 26s ease-in-out infinite alternate; }
+@keyframes drift3 { to { transform: translate(-14vw, 12vh) scale(1.15) } }
 @keyframes drift2 { to { transform: translate(-7vw, -5vh) } }
 
 /* certificate-style guilloche rosette behind the content */
@@ -70,9 +71,37 @@ img { max-width: 100%; display: block; }
 
 .lp-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.lp-waves { position: absolute; left: 0; bottom: 0; width: calc(100% + 80px); height: 140px; }
+/* soft light beams falling from the top */
+.lp-beams { position: absolute; inset: -10% 0 0; pointer-events: none; mix-blend-mode: soft-light; }
+.lp-beams i {
+  position: absolute; top: 0; width: 18vw; height: 120%;
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0) 75%);
+  transform-origin: top center; filter: blur(14px); opacity: .55;
+  animation: beam 14s ease-in-out infinite alternate;
+}
+.lp-beams i:nth-child(1) { left: 18%; transform: rotate(18deg); }
+.lp-beams i:nth-child(2) { left: 44%; width: 12vw; transform: rotate(6deg); animation-duration: 17s; animation-delay: -5s; }
+.lp-beams i:nth-child(3) { left: 66%; transform: rotate(-14deg); animation-duration: 20s; animation-delay: -9s; }
+@keyframes beam { 0% { opacity: .25; margin-left: -3vw } 100% { opacity: .7; margin-left: 3vw } }
+
+/* gentle spotlight that follows the pointer */
+.lp-spot {
+  position: absolute; left: 0; top: 0; width: 620px; height: 620px; margin: -310px 0 0 -310px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.75), rgba(234,248,239,.35) 35%, rgba(234,248,239,0) 68%);
+  transform: translate(var(--mx, 50vw), var(--my, 40vh)); transition: transform .6s cubic-bezier(.2,.7,.2,1);
+  pointer-events: none;
+}
+
+/* fine paper grain for a printed, official feel */
+.lp-grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.lp-waves { position: absolute; left: 0; bottom: 0; width: calc(100% + 80px); height: 170px; }
 .lp-waves .w1 { fill: rgba(101,185,154,.16); animation: wave 12s ease-in-out infinite alternate; }
-.lp-waves .w2 { fill: rgba(58,122,76,.12); animation: wave 9s ease-in-out infinite alternate-reverse; }
+.lp-waves .w2 { fill: rgba(58,122,76,.14); animation: wave 9s ease-in-out infinite alternate-reverse; }
+.lp-waves .w3 { fill: rgba(217,180,90,.12); animation: wave 15s ease-in-out infinite alternate; }
 @keyframes wave { to { transform: translateX(-40px) } }
 
 /* ---------- Content ---------- */
@@ -171,7 +200,9 @@ img { max-width: 100%; display: block; }
   .launch-btn svg { width: 34px; height: 34px; }
   .lp-guest { margin-top: 36px; padding-right: 20px; }
   .lp-guest strong { font-size: 16px; }
-  .lp-waves { height: 90px; }
+  .lp-waves { height: 100px; }
+  .lp-spot { display: none; }
+  .lp-beams i { width: 30vw; }
 }
 @media (max-height: 780px) and (min-width: 641px) {
   .lp { padding: 40px 24px 48px; }
@@ -186,6 +217,7 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
   .lp *, .lp *::before, .lp *::after { animation: none !important; }
   .lp-title span, .lp-rosette { opacity: 1; }
+  .lp-spot { display: none; }
   .lp-rule::before, .lp-rule::after { width: 80px; }
   .lp-halo { display: none; }
   .launch-btn, .launch-btn svg { transition: none; }
