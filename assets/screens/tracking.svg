@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8fcf9"/><stop offset="1" stop-color="#eaf5ed"/></linearGradient></defs>
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <rect width="390" height="128" fill="#2f6b40"/>
+  <text x="28" y="58" fill="#fff" font-family="sans-serif" font-size="14">অভিযোগ ট্র্যাকিং</text>
+  <text x="28" y="96" fill="#fff" font-family="sans-serif" font-size="24" font-weight="700">অবস্থার হালনাগাদ</text>
+
+  <rect x="24" y="148" width="342" height="126" rx="22" fill="#fff" stroke="#ddefe4"/>
+  <text x="44" y="180" fill="#4a6455" font-family="sans-serif" font-size="12">অভিযোগ নম্বর</text>
+  <text x="44" y="218" fill="#12321f" font-family="sans-serif" font-size="22" font-weight="700">DNCR-258901</text>
+  <rect x="258" y="188" width="86" height="34" rx="17" fill="#fff3cd"/>
+  <text x="301" y="210" text-anchor="middle" fill="#9a7420" font-family="sans-serif" font-size="12" font-weight="700">চলমান</text>
+
+  <text x="28" y="318" fill="#12321f" font-family="sans-serif" font-size="18" font-weight="700">অগ্রগতির ধাপ</text>
+  <line x1="66" y1="360" x2="66" y2="610" stroke="#b9f2d1" stroke-width="8"/>
+  <g>
+    <circle cx="66" cy="370" r="24" fill="#4b925d"/>
+    <path d="M56 370l7 7 14-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="110" y="364" fill="#12321f" font-family="sans-serif" font-size="16" font-weight="700">অভিযোগ গৃহীত</text>
+    <text x="110" y="390" fill="#4a6455" font-family="sans-serif" font-size="12">০২ ডিসেম্বর, ২০২৬</text>
+  </g>
+  <g>
+    <circle cx="66" cy="470" r="24" fill="#4b925d"/>
+    <path d="M56 470l7 7 14-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="110" y="464" fill="#12321f" font-family="sans-serif" font-size="16" font-weight="700">যাচাইকরণ চলছে</text>
+    <text x="110" y="490" fill="#4a6455" font-family="sans-serif" font-size="12">০৩ ডিসেম্বর, ২০২৬</text>
+  </g>
+  <g>
+    <circle cx="66" cy="570" r="24" fill="#fff" stroke="#65b99a" stroke-width="5"/>
+    <circle cx="66" cy="570" r="8" fill="#65b99a"/>
+    <text x="110" y="564" fill="#12321f" font-family="sans-serif" font-size="16" font-weight="700">জরিপ ও সমাধান</text>
+    <text x="110" y="590" fill="#4a6455" font-family="sans-serif" font-size="12">পরবর্তী ধাপ</text>
+  </g>
+
+  <rect x="24" y="674" width="342" height="82" rx="18" fill="#fff" stroke="#ddefe4"/>
+  <text x="44" y="706" fill="#4a6455" font-family="sans-serif" font-size="12">সর্বশেষ আপডেট</text>
+  <text x="44" y="738" fill="#12321f" font-family="sans-serif" font-size="15" font-weight="700">আপনার অভিযোগ যাচাই করা হচ্ছে</text>
+  <rect x="88" y="814" width="214" height="4" rx="2" fill="#12321f" opacity=".35"/>
+</svg>

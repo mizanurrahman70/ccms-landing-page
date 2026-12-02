@@ -68,7 +68,7 @@
     });
 
     var confColors = ['#4B925D', '#65B99A', '#B9F2D1', '#F2D27A', '#D9B45A', '#FFFFFF'];
-    for (var i = 0; i < 64; i++) {
+    for (var i = 0; i < 24; i++) {
       var w = 6 + Math.round(r() * 6);
       var conf = document.createElement('div');
       conf.className = 'conf' + (i % 2 === 0 ? ' sway' : '');
@@ -76,7 +76,7 @@
       conf.style.width = w + 'px';
       conf.style.height = (w + 4 + Math.round(r() * 8)) + 'px';
       conf.style.background = confColors[i % confColors.length];
-      conf.style.animationDuration = (3.6 + r() * 3.4).toFixed(2) + 's';
+      conf.style.animationDuration = (5.2 + r() * 3.8).toFixed(2) + 's';
       conf.style.animationDelay = (r() * 2.6).toFixed(2) + 's';
       conf.style.borderRadius = i % 5 === 0 ? '50%' : '2px';
       frag.appendChild(conf);

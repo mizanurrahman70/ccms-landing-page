@@ -8,8 +8,8 @@ window.SITE_CONFIG = {
 
   // Existing official website / web complaint portal
   // TODO: confirm the exact URL
-  websiteUrl: "https://dncrp.gov.bd",
-  webAppUrl: "https://dncrp.gov.bd",
+  websiteUrl: "https://www.dncrp.com/",
+  webAppUrl: "https://www.dncrp.com/",
 
   // Footer / contact details — TODO: verify every line
   office: {

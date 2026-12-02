@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#edf8f0"/><stop offset="1" stop-color="#d6eedf"/></linearGradient></defs>
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <circle cx="195" cy="150" r="98" fill="#fff" opacity=".55"/>
+  <circle cx="195" cy="150" r="70" fill="#4b925d"/>
+  <path d="M162 150l22 22 46-48" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="195" y="290" text-anchor="middle" fill="#12321f" font-family="sans-serif" font-size="22" font-weight="700">অভিযোগ নিষ্পত্তি সম্পন্ন</text>
+  <text x="195" y="330" text-anchor="middle" fill="#4a6455" font-family="sans-serif" font-size="14">আপনার অভিযোগ সফলভাবে সমাধান করা হয়েছে</text>
+
+  <rect x="24" y="390" width="342" height="130" rx="22" fill="#fff"/>
+  <text x="44" y="424" fill="#4a6455" font-family="sans-serif" font-size="12">অভিযোগ নম্বর</text>
+  <text x="44" y="464" fill="#12321f" font-family="sans-serif" font-size="20" font-weight="700">DNCR-258901</text>
+  <text x="44" y="496" fill="#2f6b40" font-family="sans-serif" font-size="13" font-weight="700">নিষ্পত্তির তারিখ: ০৪ ডিসেম্বর, ২০২৬</text>
+
+  <rect x="24" y="540" width="342" height="118" rx="22" fill="#fff"/>
+  <text x="44" y="574" fill="#4a6455" font-family="sans-serif" font-size="12">নিষ্পত্তি নোট</text>
+  <text x="44" y="610" fill="#12321f" font-family="sans-serif" font-size="15" font-weight="700">অভিযোগটি প্রয়োজনীয় ব্যবস্থা নেওয়া হয়েছে</text>
+  <text x="44" y="638" fill="#4a6455" font-family="sans-serif" font-size="13">ধন্যবাদ, আপনার সহযোগিতার জন্য।</text>
+  <rect x="88" y="814" width="214" height="4" rx="2" fill="#12321f" opacity=".35"/>
+</svg>
