@@ -57,6 +57,7 @@
     window.addEventListener('resize', size);
 
     (function tick() {
+      if (document.body.classList.contains('no-scroll')) { requestAnimationFrame(tick); return; } // hidden under the launch overlay
       ctx.clearRect(0, 0, W, H);
       var j, k, m, n, dx, dy, d;
       for (j = 0; j < motes.length; j++) {

@@ -77,102 +77,13 @@
   </div>
 </main>
 
-<!-- Shared gradients for the ribbon-cutting SVGs -->
-<svg class="lx-defs" width="0" height="0" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#5B646C"/><stop offset=".35" stop-color="#E9EEF2"/>
-      <stop offset=".5" stop-color="#FFFFFF"/><stop offset=".68" stop-color="#A9B2BA"/><stop offset="1" stop-color="#4E565E"/>
-    </linearGradient>
-    <linearGradient id="gSteelEdge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#C7CED4" stop-opacity=".6"/>
-    </linearGradient>
-    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7A5A1E"/><stop offset=".3" stop-color="#F6E7BC"/>
-      <stop offset=".55" stop-color="#CFAE62"/><stop offset=".8" stop-color="#F3E0A8"/><stop offset="1" stop-color="#7A5A1E"/>
-    </linearGradient>
-    <linearGradient id="gEnamel" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1F7A4D"/><stop offset=".5" stop-color="#0F3320"/><stop offset="1" stop-color="#155A38"/>
-    </linearGradient>
-    <linearGradient id="gSatin" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF4D2"/><stop offset=".35" stop-color="#E3C887"/>
-      <stop offset=".7" stop-color="#B08A3E"/><stop offset="1" stop-color="#7A5A1E"/>
-    </linearGradient>
-    <linearGradient id="gSatinIn" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8A6A2A"/><stop offset=".5" stop-color="#C9A55A"/><stop offset="1" stop-color="#6E5220"/>
-    </linearGradient>
-    <radialGradient id="gKnot" cx=".4" cy=".35" r=".7">
-      <stop offset="0" stop-color="#FFF6DA"/><stop offset=".5" stop-color="#DDBF78"/><stop offset="1" stop-color="#8A6A2A"/>
-    </radialGradient>
-  </defs>
-</svg>
-
 <div id="launchOverlay" class="lx" role="dialog" aria-modal="true" aria-label="অ্যাপের শুভ উদ্বোধন" hidden>
   <div class="lx-bg" aria-hidden="true">
     <span class="lx-spot"></span>
   </div>
 
-  <!-- Ribbon-cutting ceremony -->
-  <div class="lx-ceremony" aria-hidden="true">
-    <div class="sc sc-back">
-      <svg viewBox="0 0 140 300" class="sc-svg">
-        <g class="blade-b">
-          <path d="M71,152 L73,10 C62,20 50,56 48,96 C47,122 52,142 61,154 Z" fill="url(#gSteel)"/>
-          <path d="M73,10 L71,152" stroke="url(#gSteelEdge)" stroke-width="1.2"/>
-          <path d="M61,148 C70,170 84,184 94,197 L105,189 C95,176 81,162 75,145 Z" fill="url(#gSteel)"/>
-          <ellipse cx="102" cy="232" rx="27" ry="33" fill="url(#gEnamel)" stroke="url(#gGold)" stroke-width="5"/>
-          <ellipse cx="102" cy="232" rx="16" ry="21" fill="#04140C" stroke="url(#gGold)" stroke-width="2.5"/>
-        </g>
-      </svg>
-    </div>
-
-    <div class="lx-ribbon">
-      <div class="rb rb-l"><div class="rb-face"></div></div>
-      <div class="rb rb-r">
-        <div class="rb-face"></div>
-        <svg class="lx-bow" viewBox="0 0 220 160">
-          <path d="M104,66 L78,150 L92,141 L100,156 L114,70 Z" fill="url(#gSatinIn)"/>
-          <path d="M116,66 L142,150 L128,141 L120,156 L106,70 Z" fill="url(#gSatin)"/>
-          <path d="M110,62 C80,18 26,6 20,38 C14,72 70,82 110,62 Z" fill="url(#gSatin)"/>
-          <path d="M110,62 C84,34 46,26 40,42 C36,58 78,66 110,62 Z" fill="url(#gSatinIn)" opacity=".85"/>
-          <path d="M110,62 C140,18 194,6 200,38 C206,72 150,82 110,62 Z" fill="url(#gSatin)"/>
-          <path d="M110,62 C136,34 174,26 180,42 C184,58 142,66 110,62 Z" fill="url(#gSatinIn)" opacity=".85"/>
-          <path d="M28,36 C40,20 70,22 92,40" stroke="#FFF6DA" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>
-          <path d="M192,36 C180,20 150,22 128,40" stroke="#FFF6DA" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
-          <rect x="97" y="46" width="26" height="34" rx="9" fill="url(#gKnot)" stroke="#7A5A1E" stroke-width="1"/>
-          <path d="M103,52 C106,49 114,49 117,52" stroke="#FFFBEA" stroke-width="1.6" fill="none" opacity=".8" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <span class="rb-sheen"></span>
-    </div>
-
-    <div class="sc sc-front">
-      <svg viewBox="0 0 140 300" class="sc-svg">
-        <g class="blade-a">
-          <path d="M69,152 L67,10 C78,20 90,56 92,96 C93,122 88,142 79,154 Z" fill="url(#gSteel)"/>
-          <path d="M71,22 C80,44 87,72 88,102" stroke="#FFFFFF" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
-          <path d="M67,10 L69,152" stroke="url(#gSteelEdge)" stroke-width="1.2"/>
-          <path d="M79,148 C70,170 56,184 46,197 L35,189 C45,176 59,162 65,145 Z" fill="url(#gSteel)"/>
-          <ellipse cx="38" cy="232" rx="27" ry="33" fill="url(#gEnamel)" stroke="url(#gGold)" stroke-width="5"/>
-          <ellipse cx="38" cy="232" rx="16" ry="21" fill="#04140C" stroke="url(#gGold)" stroke-width="2.5"/>
-          <path d="M20,214 C24,204 34,199 44,200" stroke="#FFF6DA" stroke-width="2" fill="none" opacity=".75" stroke-linecap="round"/>
-        </g>
-        <circle cx="70" cy="150" r="7.5" fill="url(#gGold)" stroke="#5A4216" stroke-width="1"/>
-        <path d="M66.5,150 h7" stroke="#5A4216" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
-    </div>
-
-    <span class="lx-cutmark"></span>
-    <svg class="lx-snip" viewBox="-60 -60 120 120">
-      <g stroke="#FFF6DA" stroke-linecap="round">
-        <path d="M0,-18 V-52"/><path d="M0,18 V52"/><path d="M-18,0 H-52"/><path d="M18,0 H52"/>
-        <path d="M-13,-13 L-34,-34" stroke-width=".8"/><path d="M13,-13 L34,-34" stroke-width=".8"/>
-        <path d="M-13,13 L-34,34" stroke-width=".8"/><path d="M13,13 L34,34" stroke-width=".8"/>
-      </g>
-    </svg>
-  </div>
-
-  <canvas class="lx-sky" id="lxSky" aria-hidden="true"></canvas>
+  <!-- Ribbon-cutting ceremony: satin ribbon, gold scissors and the cut, drawn on one HiDPI canvas by js/celebration.js -->
+  <canvas class="lx-stage" id="lxStage" aria-hidden="true"></canvas>
 
   <!-- App showcase: phone approaches the viewer, then settles beside the introduction -->
   <div class="lx-show">
@@ -233,8 +144,6 @@
       </section>
     </div>
   </div>
-
-  <canvas class="lx-confetti" id="lxConfetti" aria-hidden="true"></canvas>
 
   <button type="button" class="lx-close" id="closeOverlay" aria-label="বন্ধ করুন">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>

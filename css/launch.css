@@ -1,17 +1,13 @@
 /* =========================================================
    Launch experience
-   1. Ceremony — gold satin ribbon, steel scissors, the snip,
-      ribbon halves swing down from their posts
+   1. Ceremony — red satin ribbon and gold scissors, simulated and
+      drawn on one HiDPI canvas (.lx-stage) by celebration.js
    2. Showcase — a smartphone approaches the viewer, settles to one
       side, and the app introduction appears beside it
-   Stage classes set by celebration.js:
-   .is-ceremony → .is-snip → .is-cut → .is-showcase → .is-present
+   Stage classes set by celebration.js on its own clock:
+   .is-ceremony → .is-cut → .is-showcase → .is-present
    ========================================================= */
 .lx {
-  --cut: 110px;   /* cut point: this far left of centre (the bow sits at centre) */
-  --rh: 56px;     /* ribbon height */
-  --s: 1.28;      /* scissors scale */
-  --bow: 220px;   /* bow width */
   position: fixed; inset: 0; z-index: 60; overflow: hidden; isolation: isolate; color: var(--ivory);
   background:
     radial-gradient(90% 70% at 50% 42%, #154A2E 0%, #0C2C1B 42%, #06180F 75%, #030E08 100%);
@@ -34,151 +30,15 @@
 }
 .lx.is-open .lx-spot { opacity: 1; }
 .lx.is-showcase .lx-spot { opacity: .35; transition-duration: 2s; }
-.lx-sky, .lx-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.lx-sky { z-index: 4; }
-.lx-confetti { z-index: 7; }
-.lx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* =========================================================
-   1. Ceremony
+   1. Ceremony — everything is drawn by script at device resolution;
+   the canvas is only faded out once the showcase has taken over.
    ========================================================= */
-.lx-ceremony { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.lx.is-showcase .lx-ceremony { opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
-
-/* --- Ribbon --- */
-.lx-ribbon {
-  position: absolute; left: 0; right: 0; top: 50%; height: var(--rh); margin-top: calc(var(--rh) / -2); z-index: 2;
-  filter: drop-shadow(0 16px 14px rgba(0,0,0,.42)); /* one shadow for both halves: no seam */
+.lx-stage {
+  position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none;
 }
-.rb { position: absolute; top: 0; bottom: 0; will-change: transform; }
-/* both halves reach past the screen edge, so their pivots sit off-screen like ribbon posts */
-.rb-l { left: -4vw; width: calc(50% + 4vw - var(--cut) + 1px); transform-origin: 0 50%; }
-.rb-r { right: -4vw; width: calc(50% + 4vw + var(--cut)); transform-origin: 100% 50%; }
-.rb-face {
-  position: absolute; inset: 0;
-  background:
-    repeating-linear-gradient(180deg, rgba(255,255,255,.07) 0 1px, rgba(255,255,255,0) 1px 3px),
-    linear-gradient(180deg, #6E5220 0%, #B08A3E 6%, #F3E2B3 16%, #FFF8E2 22%, #E3C887 38%, #B8954A 54%, #CFAE62 66%, #F6E7BC 80%, #A8873F 93%, #5E461A 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-}
-.rb-face::before { /* stitched selvedge */
-  content: ""; position: absolute; left: 0; right: 0; top: 5px; bottom: 5px;
-  background:
-    repeating-linear-gradient(90deg, rgba(110,82,32,.55) 0 7px, rgba(110,82,32,0) 7px 12px) top / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, rgba(110,82,32,.55) 0 7px, rgba(110,82,32,0) 7px 12px) bottom / 100% 1px no-repeat;
-}
-.rb-sheen { /* one sheen across the whole ribbon until it is cut */
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: soft-light;
-}
-.rb-sheen::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 22%;
-  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0));
-  transform: translateX(-120%); animation: rbSheen 3.2s ease-in-out .6s infinite;
-}
-@keyframes rbSheen { 0% { transform: translateX(-120%) } 70%, 100% { transform: translateX(560%) } }
-.lx.is-snip .rb-sheen { opacity: 0; transition: opacity .15s; }
-
-/* entrance: ribbon drawn taut from both posts */
-.lx.is-ceremony .rb-l { animation: rbInL 1s var(--ease-out) both; }
-.lx.is-ceremony .rb-r { animation: rbInR 1s var(--ease-out) both; }
-@keyframes rbInL { from { transform: translateX(-102%) } to { transform: none } }
-@keyframes rbInR { from { transform: translateX(102%) } to { transform: none } }
-
-/* the cut: clean diagonal ends */
-.lx.is-snip .rb-l .rb-face { clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
-.lx.is-snip .rb-r .rb-face { clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%); }
-.lx.is-snip .rb-l { animation: rbRecoilL .18s ease-out both; }
-.lx.is-snip .rb-r { animation: rbRecoilR .18s ease-out both; }
-@keyframes rbRecoilL { to { transform: translateX(-5px) } }
-@keyframes rbRecoilR { to { transform: translateX(5px) } }
-
-/* released halves swing down like a pendulum and settle */
-.lx.is-cut .rb-l { animation: rbFallL 1.7s both; }
-.lx.is-cut .rb-r { animation: rbFallR 1.9s both; }
-@keyframes rbFallL {
-  0%   { transform: translateX(-5px) rotate(0); animation-timing-function: cubic-bezier(.45,0,.85,.55); }
-  46%  { transform: translateX(-5px) rotate(82deg); animation-timing-function: cubic-bezier(.25,.6,.5,1); }
-  68%  { transform: translateX(-5px) rotate(70deg); animation-timing-function: ease-in-out; }
-  86%  { transform: translateX(-5px) rotate(77deg); animation-timing-function: ease-in-out; }
-  100% { transform: translateX(-5px) rotate(74deg); }
-}
-@keyframes rbFallR {
-  0%   { transform: translateX(5px) rotate(0); animation-timing-function: cubic-bezier(.45,0,.85,.55); }
-  46%  { transform: translateX(5px) rotate(-82deg); animation-timing-function: cubic-bezier(.25,.6,.5,1); }
-  68%  { transform: translateX(5px) rotate(-69deg); animation-timing-function: ease-in-out; }
-  86%  { transform: translateX(5px) rotate(-76deg); animation-timing-function: ease-in-out; }
-  100% { transform: translateX(5px) rotate(-73deg); }
-}
-
-/* --- Bow (rides on the right half, at screen centre) --- */
-.lx-bow {
-  position: absolute; left: var(--cut); top: 50%;
-  width: var(--bow); height: auto; overflow: visible;
-  transform: translate(-50%, -39%); transform-origin: 50% 39%;
-}
-.lx.is-ceremony .lx-bow { animation: bowIn .9s cubic-bezier(.3,1.45,.5,1) .75s both; }
-@keyframes bowIn { from { transform: translate(-50%, -39%) scale(0) rotate(-14deg) } to { transform: translate(-50%, -39%) } }
-.lx.is-cut .lx-bow { animation: bowSwing 1.9s ease-in-out both; }
-@keyframes bowSwing {
-  0% { transform: translate(-50%, -39%) }
-  45% { transform: translate(-50%, -39%) rotate(38deg) }
-  70% { transform: translate(-50%, -39%) rotate(22deg) }
-  100% { transform: translate(-50%, -39%) rotate(30deg) }
-}
-
-/* --- Scissors: back blade under the ribbon, front blade over it --- */
-.sc {
-  position: absolute; left: calc(50% - var(--cut)); top: 50%;
-  width: calc(140px * var(--s)); height: calc(300px * var(--s));
-  margin-left: calc(-70px * var(--s)); margin-top: calc(-96px * var(--s));
-  transform-origin: calc(70px * var(--s)) calc(96px * var(--s));
-  filter: drop-shadow(0 18px 14px rgba(0,0,0,.45));
-  opacity: 0; will-change: transform;
-}
-.sc-back { z-index: 1; }
-.sc-front { z-index: 3; }
-.sc-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.blade-a, .blade-b { transform-box: view-box; transform-origin: 70px 150px; }
-
-.lx.is-ceremony .sc { animation: scIn 1.15s var(--ease-out) .95s both; }
-@keyframes scIn {
-  0%   { opacity: 0; transform: translate(30vw, 48vh) rotate(-52deg); }
-  25%  { opacity: 1; }
-  100% { opacity: 1; transform: rotate(-16deg); }
-}
-.lx.is-ceremony .blade-a { animation: openA .8s var(--ease-out) 1.3s both; }
-.lx.is-ceremony .blade-b { animation: openB .8s var(--ease-out) 1.3s both; }
-@keyframes openA { from { transform: rotate(0) } to { transform: rotate(15deg) } }
-@keyframes openB { from { transform: rotate(0) } to { transform: rotate(-15deg) } }
-
-/* the snip: a hair wider, then shut */
-.lx.is-snip .sc { opacity: 1; animation: scJolt .26s ease-out both; }
-@keyframes scJolt { 0% { opacity: 1; transform: rotate(-16deg) } 45% { opacity: 1; transform: translateY(3px) rotate(-17deg) } 100% { opacity: 1; transform: rotate(-16deg) } }
-.lx.is-snip .blade-a { animation: snipA .24s cubic-bezier(.7,0,.9,.5) both; }
-.lx.is-snip .blade-b { animation: snipB .24s cubic-bezier(.7,0,.9,.5) both; }
-@keyframes snipA { 0% { transform: rotate(15deg) } 25% { transform: rotate(18deg) } 100% { transform: rotate(0) } }
-@keyframes snipB { 0% { transform: rotate(-15deg) } 25% { transform: rotate(-18deg) } 100% { transform: rotate(0) } }
-
-.lx.is-cut .sc { animation: scOut .9s cubic-bezier(.55,0,.8,.2) .3s both; }
-@keyframes scOut {
-  from { opacity: 1; transform: rotate(-16deg); }
-  to   { opacity: 0; transform: translate(26vw, 38vh) rotate(-38deg); }
-}
-
-/* --- Snip spark --- */
-.lx-cutmark {
-  position: absolute; left: calc(50% - var(--cut)); top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px;
-  border-radius: 50%; z-index: 4; opacity: 0;
-  background: radial-gradient(closest-side, rgba(255,250,232,.75), rgba(243,226,179,.25) 35%, rgba(243,226,179,0));
-}
-.lx.is-snip .lx-cutmark { animation: cutGlow .9s ease-out both; }
-@keyframes cutGlow { 0% { opacity: 0; transform: scale(.4) } 15% { opacity: 1 } 100% { opacity: 0; transform: scale(1.2) } }
-.lx-snip {
-  position: absolute; left: calc(50% - var(--cut)); top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px;
-  z-index: 5; overflow: visible; opacity: 0; stroke-width: 1.6;
-}
-.lx.is-snip .lx-snip { animation: snipStar .6s var(--ease-out) both; }
-@keyframes snipStar { 0% { opacity: 0; transform: scale(.3) rotate(0) } 20% { opacity: 1 } 100% { opacity: 0; transform: scale(1.5) rotate(20deg) } }
+.lx.is-showcase .lx-stage { opacity: 0; transition: opacity 1.4s ease 1.2s; }
 
 /* =========================================================
    Close
@@ -390,8 +250,6 @@
   .show-features { text-align: left; }
 }
 @media (max-width: 640px) {
-  .lx { --cut: 92px; --rh: 40px; --s: .86; --bow: 140px; }
-  .rb-face::before { top: 4px; bottom: 4px; }
   .lx-close { top: 14px; right: 14px; width: 44px; height: 44px; }
   .show-label { font-size: 13.5px; }
   .show-title { font-size: clamp(28px, 8vw, 36px); margin-top: 20px; }
@@ -410,7 +268,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .lx, .lx *, .lx *::before, .lx *::after { animation: none !important; transition: none !important; }
-  .lx-ceremony { display: none; }
+  .lx-stage { display: none; }
   .phone-rig { opacity: 1; transform: rotateX(2deg) rotateY(var(--ry)); }
   .phone-floor, .show-copy > *, .show-features li { opacity: 1; }
 }
