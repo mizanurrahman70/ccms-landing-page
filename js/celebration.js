@@ -1,7 +1,7 @@
 /* =========================================================
    Grand launch experience — starts ONLY on button click.
-   Timeline: countdown ৩-২-১ → ribbon cut + curtains part →
-   logo medallion reveal, with canvas fireworks and confetti.
+   Opens straight onto the logo medallion and "শুভ উদ্বোধন!",
+   with canvas fireworks and confetti.
    ========================================================= */
 (function () {
   var btn = document.getElementById('launchBtn');
@@ -12,7 +12,6 @@
   var closeBtn = document.getElementById('closeOverlay');
   var dlLink = document.getElementById('overlayDownload');
   var replayBtn = document.getElementById('replayLaunch');
-  var countEl = document.getElementById('lxCount');
   var logoEl = document.getElementById('lxLogo');
   var sky = document.getElementById('lxSky');
   var conf = document.getElementById('lxConfetti');
@@ -174,13 +173,6 @@
   }
 
   /* ---------- Timeline ---------- */
-  function showCount(text) {
-    countEl.classList.remove('pop');
-    countEl.textContent = text;
-    void countEl.offsetWidth; // restart the animation
-    countEl.classList.add('pop');
-  }
-
   function celebrate() {
     cannon(true, 90); cannon(false, 90);
     later(function () { rain(120); }, 350);
@@ -200,12 +192,7 @@
     if (reduced) { overlay.classList.add('is-cut', 'is-reveal'); return; }
     last = 0;
     raf = requestAnimationFrame(loop);
-    requestAnimationFrame(function () { overlay.classList.add('is-intro'); });
-    later(function () { showCount('৩'); }, 500);
-    later(function () { showCount('২'); }, 1300);
-    later(function () { showCount('১'); }, 2100);
-    later(function () { overlay.classList.add('is-cut'); }, 2950);
-    later(function () { overlay.classList.add('is-reveal'); celebrate(); }, 3400);
+    requestAnimationFrame(function () { overlay.classList.add('is-cut', 'is-reveal'); celebrate(); });
   }
 
   function stopAll() {
@@ -214,7 +201,6 @@
     intervals.forEach(clearInterval); intervals = [];
     rockets = []; sparks = []; flashes = []; pieces = [];
     sctx.clearRect(0, 0, W, H); cctx.clearRect(0, 0, W, H);
-    countEl.classList.remove('pop'); countEl.textContent = '';
   }
 
   function resetState() {

@@ -144,7 +144,7 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Launch button ---------- */
 .lp-cta { position: relative; display: inline-flex; }
-.lp-halo { /* breathing rings that invite the click */
+.lp-halo { display: none !important; /* outline rings removed */
   position: absolute; inset: -6px; border-radius: 50px; border: 3px solid rgba(58,122,76,.45);
   animation: halo 2.6s ease-out 2s infinite; opacity: 0; pointer-events: none;
 }
@@ -157,34 +157,44 @@ img { max-width: 100%; display: block; }
 }
 @keyframes glowPulse { 0%,100% { opacity: .6; transform: scale(.95) } 50% { opacity: 1; transform: scale(1.05) } }
 .launch-btn {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 600px; min-height: 172px; padding: 0 120px; border: 0; border-radius: 44px;
+  min-width: 600px; min-height: 172px; padding: 0 120px; border-radius: 999px;
   font-family: var(--display); font-size: 88px; font-weight: 800; letter-spacing: .5px; color: #fff; cursor: pointer;
-  text-shadow: 0 3px 12px rgba(0,0,0,.25);
-  background: linear-gradient(180deg, #45925C 0%, #2F6B40 55%, #275A36 100%);
+  text-shadow: 0 2px 0 rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.22);
+  /* green face inside a polished gold frame */
+  border: 5px solid transparent;
+  background:
+    linear-gradient(180deg, #4C9C63 0%, #2F7445 52%, #24603A 100%) padding-box,
+    linear-gradient(135deg, #F7E3A1 0%, #D2A845 30%, #FBEBB5 52%, #C59A35 76%, #F3D98A 100%) border-box;
   box-shadow:
-    0 0 0 4px #F2D27A,                     /* gold rim */
-    0 0 0 9px rgba(242,210,122,.25),       /* soft outer rim */
-    0 10px 0 6px #1C4D2E,                  /* solid base */
-    0 34px 60px -10px rgba(28,77,46,.6),
-    inset 0 2px 0 rgba(255,255,255,.3);
-  transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
+    inset 0 2px 0 rgba(255,255,255,.35),
+    inset 0 -6px 14px rgba(0,0,0,.18),
+    0 4px 0 #B8902F,
+    0 22px 44px -14px rgba(28,77,46,.6),
+    0 8px 18px -8px rgba(154,122,34,.45);
+  transition: transform .18s ease, box-shadow .18s ease, filter .2s ease;
 }
-.launch-btn::before { /* thin gold inner line */
-  content: ""; position: absolute; inset: 11px; border-radius: 34px; border: 1px solid rgba(242,210,122,.45); pointer-events: none;
+.launch-btn::before { /* soft light on the upper half of the face */
+  content: ""; position: absolute; left: 6%; right: 6%; top: 6px; height: 42%; z-index: -1; pointer-events: none;
+  border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0));
 }
 .launch-btn::after { /* light sweep */
-  content: ""; position: absolute; top: 0; left: -60%; width: 35%; height: 100%; pointer-events: none;
-  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.3), rgba(255,255,255,0));
-  transform: skewX(-20deg); animation: shine 4s ease-in-out 2s infinite;
+  content: ""; position: absolute; top: 0; left: -60%; width: 30%; height: 100%; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0));
+  transform: skewX(-20deg); animation: shine 5s ease-in-out 2s infinite;
 }
-.launch-btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.launch-btn:hover {
+  filter: brightness(1.06); transform: translateY(-3px);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -6px 14px rgba(0,0,0,.18),
+    0 4px 0 #B8902F, 0 30px 54px -14px rgba(28,77,46,.65), 0 10px 22px -8px rgba(154,122,34,.5);
+}
 .launch-btn:active, .launch-btn.is-pressing {
-  transform: translateY(8px);
-  box-shadow: 0 0 0 4px #F2D27A, 0 0 0 9px rgba(242,210,122,.25), 0 2px 0 6px #1C4D2E, 0 10px 20px -8px rgba(28,77,46,.6), inset 0 2px 0 rgba(255,255,255,.3);
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.3), inset 0 -4px 10px rgba(0,0,0,.2),
+    0 1px 0 #B8902F, 0 10px 20px -10px rgba(28,77,46,.6);
 }
-.launch-btn:focus-visible { outline: 3px solid var(--g-700); outline-offset: 14px; }
+.launch-btn:focus-visible { outline: 3px solid var(--g-700); outline-offset: 10px; }
 
 /* ---------- Inaugurator ---------- */
 .lp-guest {
@@ -206,8 +216,7 @@ img { max-width: 100%; display: block; }
   .lp-org { font-size: 16px; }
   .lp-lead { font-size: 17px; margin-bottom: 32px; }
   .lp-cta { width: 100%; }
-  .launch-btn { width: 100%; min-width: 0; font-size: 58px; min-height: 136px; padding: 0 24px; border-radius: 32px; }
-  .launch-btn::before { border-radius: 22px; }
+  .launch-btn { width: 100%; min-width: 0; font-size: 58px; min-height: 136px; padding: 0 24px; }
   .lp-halo { border-radius: 36px; }
   .lp-guest { margin-top: 36px; padding-right: 20px; }
   .lp-guest strong { font-size: 16px; }
@@ -222,7 +231,7 @@ img { max-width: 100%; display: block; }
   .lp-rule { margin: 10px 0 12px; }
   .lp-title { font-size: clamp(40px, 5.4vw, 60px); }
   .lp-lead { margin: 12px 0 28px; font-size: 18px; }
-  .launch-btn { min-width: 520px; min-height: 140px; font-size: 72px; border-radius: 38px; }
+  .launch-btn { min-width: 520px; min-height: 140px; font-size: 72px; }
   .lp-guest { margin-top: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
