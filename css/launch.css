@@ -63,11 +63,11 @@
    ========================================================= */
 .lx-show {
   --ph-h: min(640px, 78vh);                 /* device height drives every proportion */
-  --ph-w: calc(var(--ph-h) * .488);         /* ≈ 71.5 × 146.6 mm body */
+  --ph-w: calc(var(--ph-h) * .4839);        /* same 300 × 620 device as the home page */
   --ph-r: calc(var(--ph-w) * .17);          /* outer corner radius */
   --ph-f: 3.5px;                            /* metal frame */
   --ph-b: calc(var(--ph-w) * .028);         /* black bezel */
-  --ry: 12deg;                              /* final turn toward the copy */
+  --ry: 16deg;                              /* angle after the ribbon cut */
   position: absolute; inset: 0; z-index: 5; overflow-x: hidden; overflow-y: auto;
   visibility: hidden;
 }
@@ -79,6 +79,8 @@
 }
 
 /* ---------- Device ---------- */
+/* the home page phone (.pm-device), filling the animated slot; the rig supplies the angle */
+.pm-device--show { width: 100%; height: 100%; aspect-ratio: auto; transform: none; }
 .phone-slot { position: relative; width: var(--ph-w); height: var(--ph-h); perspective: 1800px; }
 .phone-rig { position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0; will-change: transform, opacity; }
 .lx.is-showcase .phone-rig { animation: phoneIn 3s both; }
@@ -272,7 +274,7 @@
    Responsive
    ========================================================= */
 @media (max-width: 960px) {
-  .lx-show { --ph-h: min(560px, 74vh); --ry: 10deg; }
+  .lx-show { --ph-h: min(560px, 74vh); --ry: 16deg; }
   .show-grid { padding: 48px 32px; gap: 48px; }
 }
 @media (max-width: 760px) {

@@ -26,7 +26,8 @@
   var closeBtn = document.getElementById('closeOverlay');
   var logoEl = document.getElementById('lxLogo');
   var slot = overlay.querySelector('.phone-slot');
-  var shots = Array.prototype.slice.call(overlay.querySelectorAll('.ph-shot'));
+  var shots = Array.prototype.slice.call(overlay.querySelectorAll('.pm-slide'));
+  var phScreen = overlay.querySelector('.pm-screen');
   var feats = Array.prototype.slice.call(overlay.querySelectorAll('.show-features li'));
   var ctx = stage.getContext('2d');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -765,7 +766,8 @@
   var shotTimer = 0, shotIdx = 0;
   function showShot(i) {
     shotIdx = i;
-    shots.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
+    shots.forEach(function (s, k) { s.classList.toggle('is-active', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    if (phScreen && shots[i]) phScreen.classList.toggle('is-light-bar', shots[i].getAttribute('data-bar') === 'light');
     feats.forEach(function (f) { f.classList.remove('is-on'); });
     var f = feats[i];
     if (f) { void f.offsetWidth; f.classList.add('is-on'); }
@@ -815,6 +817,7 @@
     overlay.classList.add('lx-reset');
     STAGES.forEach(function (c) { overlay.classList.remove(c); });
     shots.forEach(function (s, k) { s.classList.toggle('is-active', k === 0); });
+    if (phScreen) phScreen.classList.add('is-light-bar');
     feats.forEach(function (f) { f.classList.remove('is-on'); });
     void overlay.offsetWidth;
     overlay.classList.remove('lx-reset');
