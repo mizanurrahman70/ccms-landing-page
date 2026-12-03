@@ -205,8 +205,8 @@ p { margin: 0; }
 
 .launch-btn {
   position: relative; overflow: hidden; isolation: isolate; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 20px;
-  min-height: 92px; padding: 0 52px 0 18px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 0;
+  min-height: 92px; padding: 0 56px; border-radius: 999px;
   font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; color: var(--ivory);
   border: 1.5px solid transparent;
   background:
@@ -333,7 +333,7 @@ p { margin: 0; }
    ========================================================= */
 @media (max-width: 1100px) {
   .lp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 40px; }
-  .launch-btn { font-size: 36px; min-height: 84px; padding-right: 44px; }
+  .launch-btn { font-size: 36px; min-height: 84px; padding: 0 44px; }
   .launch-icon { width: 54px; height: 54px; }
   .guest { padding: 38px 28px 34px; }
   .guest-portrait { width: 232px; height: 232px; }
@@ -362,7 +362,7 @@ p { margin: 0; }
   .lp-lead { font-size: 16.5px; margin-top: 16px; }
   .lp-date { margin-top: 20px; font-size: 15px; }
   .lp-cta { margin-top: 32px; width: 100%; }
-  .launch-btn { width: 100%; justify-content: center; font-size: 34px; min-height: 80px; padding: 0 40px 0 14px; gap: 16px; }
+  .launch-btn { width: 100%; justify-content: center; font-size: 34px; min-height: 80px; padding: 0 32px; }
   .launch-icon { width: 52px; height: 52px; }
   .guest { padding: 34px 20px 30px; border-radius: 26px; }
   .guest-portrait { width: 212px; height: 212px; margin-bottom: 30px; }
@@ -387,3 +387,14 @@ p { margin: 0; }
   .lp *, .lp *::before, .lp *::after { animation: none !important; }
   .launch-btn, .launch-icon { transition: none; }
 }
+
+/* Footer */
+.lp-foot {
+  margin-top: auto; padding-top: 28px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap;
+  font-size: 14px; line-height: 1.5; color: var(--ivory-60);
+}
+.lp-foot p { margin: 0; }
+.lp-credit a { color: var(--gold-300); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(243,226,179,.4); }
+.lp-credit a:hover { color: var(--ivory); border-bottom-color: var(--ivory); }
+@media (max-width: 640px) { .lp-foot { flex-direction: column; text-align: center; } }
