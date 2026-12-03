@@ -43,20 +43,22 @@
       <p class="lp-kicker"><span>উদ্বোধনী অনুষ্ঠান</span></p>
       <h1 class="lp-title" id="lpTitle"><span>CCMS</span> <span class="accent">মোবাইল অ্যাপ</span></h1>
 
-      <div class="guest guest--inline" role="group" aria-labelledby="guestName">
-        <p class="guest-role">উদ্বোধন করবেন</p>
-        <h2 class="guest-name" id="guestName">শরফ উদ্দিন আহমদ চৌধুরী</h2>
-        <div class="guest-rule" aria-hidden="true"><span></span></div>
-        <p class="guest-title">সচিব</p>
-        <p class="guest-org">বাণিজ্য মন্ত্রণালয়</p>
-      </div>
+      <div class="lp-center">
+        <div class="guest guest--inline" role="group" aria-labelledby="guestName">
+          <p class="guest-role">উদ্বোধন করবেন</p>
+          <h2 class="guest-name" id="guestName">শরফ উদ্দিন আহমদ চৌধুরী</h2>
+          <div class="guest-rule" aria-hidden="true"><span></span></div>
+          <p class="guest-title">সচিব</p>
+          <p class="guest-org">বাণিজ্য মন্ত্রণালয়</p>
+        </div>
 
-      <div class="lp-cta">
-        <span class="lp-halo" aria-hidden="true"></span>
-        <span class="lp-halo h2" aria-hidden="true"></span>
-        <button type="button" id="launchBtn" class="launch-btn">
-          <span class="launch-label">উদ্বোধন করুন</span>
-        </button>
+        <div class="lp-cta">
+          <span class="lp-halo" aria-hidden="true"></span>
+          <span class="lp-halo h2" aria-hidden="true"></span>
+          <button type="button" id="launchBtn" class="launch-btn">
+            <span class="launch-label">উদ্বোধন করুন</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -92,7 +94,10 @@
   </div>
 
   <!-- Ribbon-cutting ceremony: satin ribbon, gold scissors and the cut, drawn on one HiDPI canvas by js/celebration.js -->
+  <!-- Fireworks behind the ceremony and showcase; confetti in front. Drawn by js/fireworks.js after the cut -->
+  <canvas class="lx-sky" id="lxSky" aria-hidden="true"></canvas>
   <canvas class="lx-stage" id="lxStage" aria-hidden="true"></canvas>
+  <canvas class="lx-confetti" id="lxConfetti" aria-hidden="true"></canvas>
 
   <!-- App showcase: phone approaches the viewer, then settles beside the introduction -->
   <div class="lx-show">
@@ -174,6 +179,7 @@
 
 <script src="js/config.js"></script>
 <script src="js/main.js" defer></script>
+<script src="js/fireworks.js" defer></script>
 <script src="js/celebration.js" defer></script>
 </body>
 </html>
