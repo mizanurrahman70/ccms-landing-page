@@ -627,3 +627,18 @@ p { margin: 0; }
 .lp-center .guest--inline { align-self: stretch; margin-top: 0; }
 .lp-center .lp-cta, .lp-copy > .lp-center .guest--inline + .lp-cta { margin-top: 32px; }
 @media (max-width: 640px) { .lp-center { align-self: stretch; } .lp-center .lp-cta { width: 100%; } }
+
+/* Traideas credit: logo tile + name */
+.lp-credit { display: inline-flex; align-items: center; gap: 10px; }
+.lp-credit .credit-brand {
+  display: inline-flex; align-items: center; gap: 9px; border-bottom: 0; text-decoration: none;
+}
+.credit-brand img {
+  width: 28px; height: 28px; border-radius: 0; flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 4px 10px -4px rgba(0,0,0,.5);
+  transition: transform .25s var(--ease-out);
+}
+.credit-brand span { border-bottom: 1px solid currentColor; border-bottom-color: rgba(243,226,179,.4); line-height: 1.3; }
+.credit-brand:hover img { transform: translateY(-1px) scale(1.04); }
+.credit-brand:hover span { border-bottom-color: currentColor; }
+@media (max-width: 640px) { .lp-credit { justify-content: center; } }
