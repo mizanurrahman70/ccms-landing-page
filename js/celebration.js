@@ -26,7 +26,8 @@
   var closeBtn = document.getElementById('closeOverlay');
   var logoEl = document.getElementById('lxLogo');
   var slot = overlay.querySelector('.phone-slot');
-  var shots = Array.prototype.slice.call(overlay.querySelectorAll('.ph-shot'));
+  var shots = Array.prototype.slice.call(overlay.querySelectorAll('.pm-slide'));
+  var phScreen = overlay.querySelector('.pm-screen');
   var feats = Array.prototype.slice.call(overlay.querySelectorAll('.show-features li'));
   var ctx = stage.getContext('2d');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,6 +49,8 @@
     END: 9.0                       // drawing stops (canvas is faded out by then)
   };
   var STEP = 1 / 120;
+  var fw = window.LxFireworks || null;
+  var live = false;   // false while rendering a frozen preview frame
 
   /* Scissors geometry, in local units: pivot at 0,0, blades point to -y */
   var BLADE_L = 262;   // pivot → tip
@@ -660,6 +663,7 @@
       ribbon.slit = t >= T.CLOSE0 ? slitAt(t) : 0;   // only the closing stroke cuts
       if (t >= T.BITE && ribbon.slit >= 1) {
         tCut = t; cutRibbon(); burst();
+        if (live && fw) fw.start();   // fireworks + sound the instant the blades shut
       }
     } else {
       if (!released && t >= T.RELEASE) {
@@ -762,7 +766,8 @@
   var shotTimer = 0, shotIdx = 0;
   function showShot(i) {
     shotIdx = i;
-    shots.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
+    shots.forEach(function (s, k) { s.classList.toggle('is-active', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    if (phScreen && shots[i]) phScreen.classList.toggle('is-light-bar', shots[i].getAttribute('data-bar') === 'light');
     feats.forEach(function (f) { f.classList.remove('is-on'); });
     var f = feats[i];
     if (f) { void f.offsetWidth; f.classList.add('is-on'); }
@@ -795,12 +800,14 @@
       stageFor(seekTo); render(seekTo);
       return;
     }
+    live = true;
     running = true;
     raf = requestAnimationFrame(frame);
   }
 
   function stopAll() {
-    running = false;
+    running = false; live = false;
+    if (fw) fw.stop();
     cancelAnimationFrame(raf); raf = 0;
     clearInterval(shotTimer); shotTimer = 0;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, stage.width, stage.height);
@@ -810,6 +817,7 @@
     overlay.classList.add('lx-reset');
     STAGES.forEach(function (c) { overlay.classList.remove(c); });
     shots.forEach(function (s, k) { s.classList.toggle('is-active', k === 0); });
+    if (phScreen) phScreen.classList.add('is-light-bar');
     feats.forEach(function (f) { f.classList.remove('is-on'); });
     void overlay.offsetWidth;
     overlay.classList.remove('lx-reset');
@@ -836,6 +844,7 @@
   btn.addEventListener('click', function () {
     if (btn.classList.contains('is-pressing')) return;
     btn.classList.add('is-pressing');
+    if (fw) fw.unlock();   // the click is the user gesture browsers need to allow sound
     setTimeout(function () { btn.classList.remove('is-pressing'); open(); }, 450);
   });
 
