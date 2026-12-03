@@ -4,7 +4,7 @@
    ========================================================= */
 window.SITE_CONFIG = {
   // TODO: replace with the real Google Play listing URL
-  playStoreUrl: "https://play.google.com/store/apps/details?id=REPLACE_WITH_PACKAGE_ID",
+  playStoreUrl: "https://play.google.com/store/apps/details?id=bd.gov.dncrp.ccms&hl=en",
 
   // Existing official website / web complaint portal
   // TODO: confirm the exact URL

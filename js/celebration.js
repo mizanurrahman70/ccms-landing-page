@@ -861,7 +861,12 @@
   document.addEventListener('keydown', function (e) {
     if (overlay.hidden) return;
     if (e.key === 'Escape') { close(); return; }
-    if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); } // the close button is the dialog's only control
+    if (e.key === 'Tab') { // keep focus inside the dialog: close button ↔ Play Store link
+      e.preventDefault();
+      var items = [closeBtn, document.getElementById('dlPlay')].filter(Boolean);
+      var i = items.indexOf(document.activeElement);
+      items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
+    }
   });
 
   // frame timing, for checking smoothness in the browser console: __lxStats()

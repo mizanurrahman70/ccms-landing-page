@@ -187,6 +187,7 @@
 .lx.is-present .show-copy > :nth-child(3) { animation-delay: .32s; }
 .lx.is-present .show-copy > :nth-child(4) { animation-delay: .46s; }
 .lx.is-present .show-copy > :nth-child(5) { animation-delay: .56s; }
+.lx.is-present .show-copy > .show-dl { animation-delay: 1.25s; }
 @keyframes lxRise { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
 
 /* "শুভ উদ্বোধন" — a small gold ribbon banner that unfurls from its centre, echoing the cut ribbon */
@@ -309,4 +310,30 @@
   .lx-stage { display: none; }
   .phone-rig { opacity: 1; transform: rotateX(2deg) rotateY(var(--ry)); }
   .phone-floor, .show-copy > *, .show-features li { opacity: 1; }
+}
+
+/* ---------- Download box: QR + Google Play link ---------- */
+.show-dl {
+  display: flex; align-items: center; gap: 20px; margin-top: 28px; padding: 14px 22px 14px 14px;
+  border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(251,247,236,.07), rgba(251,247,236,.03));
+}
+.dl-qr { flex-shrink: 0; display: block; width: 120px; height: 120px; padding: 6px; border-radius: 12px; background: #fff;
+  box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
+.dl-qr img { width: 100%; height: 100%; image-rendering: pixelated; }
+.dl-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dl-title { font-family: var(--display); font-size: 20px; font-weight: 700; line-height: 1.35; color: var(--ivory); }
+.dl-sub { font-size: 14px; line-height: 1.5; color: var(--ivory-60); }
+.dl-play {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 16px 8px 12px;
+  border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 600; line-height: 1.2;
+  color: var(--forest-900); background: var(--gold-400);
+  transition: background .2s ease, transform .2s var(--ease-out);
+}
+.dl-play:hover { background: var(--gold-300); transform: translateY(-1px); }
+.dl-play:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 3px; }
+@media (max-width: 860px) { .show-dl { text-align: left; } }
+@media (max-width: 420px) {
+  .show-dl { flex-direction: column; text-align: center; padding: 16px; }
+  .dl-text { align-items: center; }
 }
