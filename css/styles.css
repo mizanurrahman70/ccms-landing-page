@@ -126,7 +126,7 @@ p { margin: 0; }
 }
 .lp-brand { display: flex; align-items: center; gap: 16px; }
 .lp-logo {
-  position: relative; flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%;
+  position: relative; flex-shrink: 0; width: 80px; height: 80px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   background: var(--ivory); color: var(--forest-800); font-size: 12px;
   box-shadow: 0 0 0 1.5px var(--gold-500), 0 0 0 5px rgba(207,174,98,.14), 0 10px 24px -8px rgba(0,0,0,.6);
@@ -134,7 +134,7 @@ p { margin: 0; }
 .lp-logo.has-img { padding: 5px; }
 .lp-logo img { width: 100%; height: 100%; object-fit: contain; }
 .lp-brand-text { display: flex; flex-direction: column; gap: 2px; }
-.lp-org { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.35; color: var(--ivory); }
+.lp-org { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.3; color: var(--ivory); }
 .lp-ministry { font-size: 14px; line-height: 1.4; color: var(--ivory-60); }
 
 /* =========================================================
@@ -167,7 +167,7 @@ p { margin: 0; }
   margin: 0; font-family: var(--display); font-weight: 700;
   font-size: clamp(42px, 5.2vw, 76px); line-height: 1.2; letter-spacing: 0; color: var(--ivory);
 }
-.lp-title span { display: inline-block; }
+.lp-title span { display: block; } /* two lines: সিসিএমএস / মোবাইল অ্যাপ */
 .lp-title .accent {
   padding: .06em 0 .12em; /* room for Bengali glyph extents with clipped background */
   background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -353,8 +353,8 @@ p { margin: 0; }
   body { font-size: 16px; }
   .lp { padding: 18px 18px 36px; }
   .lp-brand { gap: 12px; }
-  .lp-logo { width: 52px; height: 52px; }
-  .lp-org { font-size: 16px; }
+  .lp-logo { width: 56px; height: 56px; }
+  .lp-org { font-size: 20px; }
   .lp-ministry { font-size: 12.5px; }
   .lp-hero { padding-top: 34px; gap: 48px; }
   .lp-kicker { font-size: 14px; margin-bottom: 14px; }
@@ -371,7 +371,7 @@ p { margin: 0; }
 }
 @media (max-height: 760px) and (min-width: 861px) {
   .lp { padding-top: 20px; padding-bottom: 28px; }
-  .lp-logo { width: 54px; height: 54px; }
+  .lp-logo { width: 68px; height: 68px; }
   .lp-hero { padding-top: 16px; }
   .lp-title { font-size: clamp(40px, 4.6vw, 62px); }
   .lp-lead { margin-top: 14px; }
