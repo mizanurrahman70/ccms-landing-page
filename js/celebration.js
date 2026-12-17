@@ -1,20 +1,24 @@
 /* =========================================================
    Launch experience — starts ONLY on button click.
 
-   The ceremony is drawn on one canvas at device resolution and runs on
-   a single clock (physics in fixed 1/120 s steps), so every frame is
-   reproducible and the cut happens exactly where the blades meet.
+   The ceremony is DNCRP putting its official seal on the app: a document
+   sheet, a heavy brass seal stamp and the red-ink imprint it leaves. It is
+   drawn on one canvas at device resolution and runs on a single clock (fixed
+   1/120 s steps, seeded randomness), so every frame is reproducible.
 
    Timeline (seconds after the overlay opens):
-     0.00  ribbon fades in taut across the stage; a light sweep runs along the satin
-     0.35  gold scissors glide in from the lower right, opening as they come
-     1.70  scissors align on the centre of the ribbon
-     2.25  blades close; they slow as they bite into the satin and the slit grows
-    ~2.79  the satin parts (.is-cut): golden flash, a few sparks; the two halves
-           recoil outward, then swing down and away under their own weight
-     3.05  scissors ease out toward the viewer and fade
+     0.00  the approval document rises onto the stage and settles; a light sweep crosses it
+     0.35  the seal stamp comes down from above the frame, its shadow growing on the paper
+     1.25  it hovers and winds up (lifts a little, tilts back)
+     1.85  it slams down
+     2.05  IMPACT (.is-cut): fireworks + sound, stage shake, stamp squash, gold sparks
+           and a shockwave; the ink bleeds into the paper under the stamp
+     2.45  the stamp lifts away toward the viewer and fades, revealing the DNCRP seal
+     2.60  a gold glow ring pulses once around the imprint
+     3.00  the document swells slightly and dissolves
      3.35  showcase (.is-showcase): the phone approaches from the foreground
      5.85  present  (.is-present):  app introduction + feature list
+   (.is-cut keeps its name from the earlier ribbon ceremony: it now means "the seal has landed")
    ========================================================= */
 (function () {
   var btn = document.getElementById('launchBtn');
@@ -38,27 +42,27 @@
 
   /* Choreography, in seconds */
   var T = {
-    IN0: 0.35, IN1: 1.70,          // scissors travel in
-    OPEN0: 0.80, OPEN1: 1.65,      // blades open while travelling
-    ALIGN1: 2.20,                  // final alignment nudge ends
-    CLOSE0: 2.25, BITE: 2.55,      // fast close until the blades reach the satin
-    SQUEEZE1: 2.86, SHUT: 2.94,    // slow squeeze through the fabric, then the blades shut
-    EXIT0: 3.0, EXIT1: 3.8,      // scissors leave
-    RELEASE: 3.45,                 // ribbon posts let go: the halves drop out of frame
+    DOC0: 0, DOC1: 0.8,            // document rises and settles
+    SWEEP0: 0.5, SWEEP1: 1.6,      // light sweep across the paper
+    DROP0: 0.35, DROP1: 1.25,      // stamp comes in
+    HOVER0: 1.25, SLAM0: 1.85,     // wind-up, then the slam
+    IMPACT: 2.05,                  // stamp face meets the paper
+    BLEED1: 2.5,                   // ink has spread to the seal's full size
+    LIFT0: 2.45, LIFT1: 3.05,      // stamp lifts away and fades
+    GLOW0: 2.6, GLOW1: 3.25,       // glow ring around the imprint
+    FADE0: 3.0, FADE1: 3.6,        // document dissolves
     SHOW: 3.35, PRESENT: 5.85,
-    END: 9.0                       // drawing stops (canvas is faded out by then)
+    END: 4.5                       // drawing stops (the ceremony has dissolved by then)
   };
   var STEP = 1 / 120;
   var fw = window.LxFireworks || null;
   var live = false;   // false while rendering a frozen preview frame
 
-  /* Scissors geometry, in local units: pivot at 0,0, blades point to -y */
-  var BLADE_L = 262;   // pivot → tip
-  var EDGE_E = 12;     // each cutting edge sits this far past the axis, so the
-                       // shear point moves out along the blades as they close
-  var D_MID = 152;     // distance pivot → ribbon centre along the axis
-  var TILT = 18 * Math.PI / 180; // axis leans this far left of vertical
-  var OPEN = 24 * Math.PI / 180, BITE_A = 7.2 * Math.PI / 180, SQUEEZE_A = 3.3 * Math.PI / 180;
+  var INK = '#B3162B';   // DNCRP red stamp ink
+  var SERIF = '"Noto Serif Bengali", "Hind Siliguri", serif';
+  var SANS = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
+  var SEAL_TOP = 'জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর';
+  var SEAL_BOTTOM = 'অনুমোদিত';
 
   /* ---------- App logo (CCMS) — falls back to the DNCRP logo ---------- */
   if (logoEl) {
@@ -76,16 +80,83 @@
   function easeInOut(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   function easeInCubic(k) { return k * k * k; }
   function sineInOut(k) { return 0.5 - 0.5 * Math.cos(Math.PI * k); }
+  var TAU = Math.PI * 2;
 
   // seeded random so every run (and every preview frame) is identical
-  var seed = 1;
-  function rnd() {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  function makeRng(s) {
+    return function () {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      var t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
   }
+  var rnd = makeRng(1);
   function rand(a, b) { return a + rnd() * (b - a); }
+
+  function rrect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function star(c, x, y, r, rot) {
+    c.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r;
+      c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    c.closePath(); c.fill();
+  }
+  // a line of text, shrunk to fit maxW
+  function fitText(c, s, x, y, weight, size, family, color, maxW) {
+    c.font = weight + ' ' + size + 'px ' + family;
+    var m = c.measureText(s).width;
+    if (m > maxW) c.font = weight + ' ' + (size * maxW / m) + 'px ' + family;
+    c.fillStyle = color; c.fillText(s, x, y);
+  }
+
+  // Split Bangla text into shaping-safe clusters: vowel signs and other marks stay
+  // with their consonant, and a hasanta (্) joins the next letter into a conjunct.
+  function clusters(str) {
+    var out = [], cur = '', chars = Array.from(str);
+    for (var i = 0; i < chars.length; i++) {
+      var c = chars[i].codePointAt(0);
+      var mark = (c >= 0x0981 && c <= 0x0983) || c === 0x09BC || (c >= 0x09BE && c <= 0x09CD) || c === 0x09D7 ||
+                 c === 0x09E2 || c === 0x09E3 || c === 0x200C || c === 0x200D;
+      var joined = cur && cur.charCodeAt(cur.length - 1) === 0x09CD;
+      if (cur && !mark && !joined) { out.push(cur); cur = ''; }
+      cur += chars[i];
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  // Text on a circle, centred on angle `mid`. Top text runs clockwise with its letters
+  // pointing outward; bottom text runs counter-clockwise, still upright. Returns the
+  // angle it spans. The font shrinks until the text fits in `maxSpan`.
+  function arcText(c, str, cx, cy, rad, mid, top, weight, size, family, gap, maxSpan) {
+    var parts = clusters(str), widths = [], total, i;
+    function measure() {
+      c.font = weight + ' ' + size + 'px ' + family;
+      total = 0; widths.length = 0;
+      for (i = 0; i < parts.length; i++) { widths.push(c.measureText(parts[i]).width); total += widths[i]; }
+      total += gap * (parts.length - 1);
+    }
+    measure();
+    if (total / rad > maxSpan) { var k = maxSpan * rad / total; size *= k; gap *= k; measure(); }
+    var span = total / rad, acc = 0;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (i = 0; i < parts.length; i++) {
+      var a = top ? mid - span / 2 + (acc + widths[i] / 2) / rad : mid + span / 2 - (acc + widths[i] / 2) / rad;
+      c.save();
+      c.translate(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+      c.rotate(top ? a + Math.PI / 2 : a - Math.PI / 2);
+      c.fillText(parts[i], 0, 0);
+      c.restore();
+      acc += widths[i] + gap;
+    }
+    return span;
+  }
 
   /* ---------- Layout ---------- */
   var W = 0, H = 0, DPR = 1, G = null;
@@ -94,469 +165,363 @@
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = overlay.clientWidth; H = overlay.clientHeight;
     stage.width = Math.round(W * DPR); stage.height = Math.round(H * DPR);
-    var rh = clamp(Math.min(H * 0.075, W * 0.085), 34, 68);   // ribbon width on screen
-    var S = rh / 60;                                          // scissors scale (60 local units ≈ ribbon)
-    var C = { x: W / 2, y: H * (W < 700 ? 0.42 : 0.46) };     // cut point
-    var u = { x: -Math.sin(TILT), y: -Math.cos(TILT) };       // axis, pivot → tips
-    var halfUnits = rh / 2 / Math.cos(TILT) / S;              // half the ribbon, measured along the axis
+    var narrow = W < 700;
+    var dh = Math.min(H * (narrow ? 0.6 : 0.66), 560);
+    var dw = dh * 0.78;                                   // portrait sheet
+    if (dw > W * 0.88) { dw = W * 0.88; dh = dw / 0.78; }
+    var R = Math.max(dw * 0.25, 70);                      // seal radius: ≥ 140 px across
     G = {
-      rh: rh, hw: rh / 2, S: S, C: C, u: u,
-      pivot: { x: C.x - u.x * D_MID * S, y: C.y - u.y * D_MID * S },
-      d1: D_MID - halfUnits, d2: D_MID + halfUnits,          // near (lower) and far (upper) ribbon edge
-      postL: { x: -rh * 1.2, y: C.y }, postR: { x: W + rh * 1.2, y: C.y },
-      gravity: 1.25 * Math.max(H, 600)
+      dw: dw, dh: dh, f: dw / 400, R: R, S: R / 110,
+      C: { x: W / 2, y: H * (narrow ? 0.47 : 0.5) },      // document centre
+      seal: { x: dw * 0.08, y: dh * 0.16 },               // seal centre, relative to the document centre
+      P: null                                             // seal centre on screen at impact
     };
+    buildDoc(); buildImprint();
   }
 
   /* =========================================================
-     Ribbon: a chain of particles (Verlet) carrying a twist angle
-     per node, so the satin can turn edge-on and show its back.
+     Artwork rendered once per layout to offscreen canvases
      ========================================================= */
-  var ribbon = null;   // { pieces: [...], cut: bool, slit: 0..1 }
+  var docCv = document.createElement('canvas');
+  var inkCv = document.createElement('canvas');
+  var logoImg = new Image(), logoOk = false;
+  logoImg.onload = function () { logoOk = true; refreshArt(); };
+  logoImg.src = 'assets/logo.png';   // DNCRP logo: its centre disc goes inside the seal
 
-  function makePiece(n) {
+  // web fonts may arrive after the first layout: redraw the artwork with them
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load('700 20px "Noto Serif Bengali"'),
+      document.fonts.load('800 20px "Noto Serif Bengali"'),
+      document.fonts.load('500 20px "Hind Siliguri"')
+    ]).then(refreshArt, function () {});
+  }
+
+  function refreshArt() {
+    if (!G) return;
+    buildDoc(); buildImprint();
+    if (!running && simT > 0 && !overlay.hidden) render(simT);   // frozen preview frame
+  }
+
+  // The approval document: paper, gold border, heading, text lines, signature
+  function buildDoc() {
+    var f = G.f, dw = G.dw, dh = G.dh, pad = Math.ceil(44 * f), i;
+    G.pad = pad;
+    docCv.width = Math.ceil((dw + pad * 2) * DPR); docCv.height = Math.ceil((dh + pad * 2) * DPR);
+    var c = docCv.getContext('2d'), r = makeRng(7);
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.clearRect(0, 0, dw + pad * 2, dh + pad * 2);
+    c.translate(pad, pad);
+
+    // soft drop shadow (shadow sizes are in canvas pixels, not affected by the transform)
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 30 * f * DPR; c.shadowOffsetY = 16 * f * DPR;
+    rrect(c, 0, 0, dw, dh, 8 * f); c.fillStyle = '#F4ECD8'; c.fill();
+    c.restore();
+
+    // paper, with a warm edge and fibres
+    c.save();
+    rrect(c, 0, 0, dw, dh, 8 * f); c.clip();
+    var g = c.createLinearGradient(0, 0, dw * 0.3, dh);
+    g.addColorStop(0, '#FDF8EC'); g.addColorStop(0.6, '#F6EEDA'); g.addColorStop(1, '#EDE1C4');
+    c.fillStyle = g; c.fillRect(0, 0, dw, dh);
+    var vg = c.createRadialGradient(dw / 2, dh * 0.45, dh * 0.25, dw / 2, dh * 0.45, dh * 0.78);
+    vg.addColorStop(0, 'rgba(150,120,60,0)'); vg.addColorStop(1, 'rgba(150,120,60,.2)');
+    c.fillStyle = vg; c.fillRect(0, 0, dw, dh);
+    c.lineWidth = 0.6 * f; c.lineCap = 'round';
+    for (i = 0; i < 420; i++) {
+      var x = r() * dw, y = r() * dh, a = r() * TAU, l = (3 + r() * 6) * f;
+      c.strokeStyle = 'rgba(120,95,50,' + (0.04 + r() * 0.08).toFixed(3) + ')';
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
+    }
+    c.restore();
+
+    // double gold border with corner diamonds
+    c.strokeStyle = '#B8954A';
+    c.lineWidth = 1.6 * f; c.strokeRect(12 * f, 12 * f, dw - 24 * f, dh - 24 * f);
+    c.lineWidth = 0.7 * f; c.strokeRect(17 * f, 17 * f, dw - 34 * f, dh - 34 * f);
+    c.fillStyle = '#B8954A';
+    [[12, 12], [dw / f - 12, 12], [12, dh / f - 12], [dw / f - 12, dh / f - 12]].forEach(function (p) {
+      var px = p[0] * f, py = p[1] * f, s = 4.5 * f;
+      c.beginPath(); c.moveTo(px, py - s); c.lineTo(px + s, py); c.lineTo(px, py + s); c.lineTo(px - s, py); c.closePath(); c.fill();
+    });
+
+    // heading
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    fitText(c, 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার', dw / 2, dh * 0.085, '500', 11.5 * f, SANS, '#7A6A44', dw - 70 * f);
+    fitText(c, SEAL_TOP, dw / 2, dh * 0.135, '700', 15.5 * f, SERIF, '#0C2C1B', dw - 60 * f);
+    var dy = dh * 0.185;
+    c.strokeStyle = '#C9A960'; c.lineWidth = 0.9 * f;
+    c.beginPath(); c.moveTo(dw * 0.3, dy); c.lineTo(dw * 0.46, dy); c.moveTo(dw * 0.54, dy); c.lineTo(dw * 0.7, dy); c.stroke();
+    c.fillStyle = '#B8954A'; star(c, dw / 2, dy, 5 * f, 0);
+    fitText(c, 'সিসিএমএস মোবাইল অ্যাপ', dw / 2, dh * 0.255, '800', 27 * f, SERIF, '#154A2E', dw - 60 * f);
+    fitText(c, 'শুভ উদ্বোধন ও অনুমোদন', dw / 2, dh * 0.31, '500', 12.5 * f, SANS, '#7A6A44', dw - 70 * f);
+
+    // body text, as grey lines
+    var x0 = 36 * f, cw = dw - 72 * f;
+    c.fillStyle = 'rgba(70,55,30,.17)';
+    for (i = 0; i < 6; i++) {
+      var lw = cw * (i === 5 ? 0.45 : 0.7 + r() * 0.3);
+      rrect(c, x0, dh * (0.385 + i * 0.045), lw, 3.4 * f, 1.7 * f); c.fill();
+    }
+
+    // signature and date lines
+    var by = dh * 0.885, sx1 = x0 + dw * 0.34, dx0 = dw - 36 * f - dw * 0.24;
+    c.strokeStyle = 'rgba(70,55,30,.45)'; c.lineWidth = 0.8 * f;
+    c.beginPath(); c.moveTo(x0, by); c.lineTo(sx1, by); c.moveTo(dx0, by); c.lineTo(dw - 36 * f, by); c.stroke();
+    fitText(c, 'অনুমোদনকারী', (x0 + sx1) / 2, by + 11 * f, '500', 10 * f, SANS, '#7A6A44', dw * 0.34);
+    fitText(c, 'তারিখ', (dx0 + dw - 36 * f) / 2, by + 11 * f, '500', 10 * f, SANS, '#7A6A44', dw * 0.24);
+    c.strokeStyle = '#203063'; c.lineWidth = 1.3 * f; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(x0 + 8 * f, by - 6 * f);
+    c.bezierCurveTo(x0 + 20 * f, by - 30 * f, x0 + 28 * f, by - 2 * f, x0 + 36 * f, by - 14 * f);
+    c.bezierCurveTo(x0 + 44 * f, by - 26 * f, x0 + 50 * f, by - 4 * f, x0 + 62 * f, by - 12 * f);
+    c.bezierCurveTo(x0 + 74 * f, by - 20 * f, x0 + 86 * f, by - 6 * f, x0 + 104 * f, by - 10 * f);
+    c.stroke();
+  }
+
+  // The DNCRP seal: red ink on white, drawn onto the paper with 'multiply' so the
+  // white disappears. (No pixel reads: those fail when the page is opened from file://.)
+  function buildImprint() {
+    var R = G.R, m = R * 1.06, cx = m, cy = m, i;
+    inkCv.width = inkCv.height = Math.ceil(m * 2 * DPR);
+    var c = inkCv.getContext('2d'), r = makeRng(11);
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#fff'; c.fillRect(0, 0, m * 2, m * 2);
+
+    c.strokeStyle = INK; c.fillStyle = INK;
+    function ring(rad, w) { c.lineWidth = w; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.stroke(); }
+    ring(R * 0.955, R * 0.06); ring(R * 0.875, R * 0.018); ring(R * 0.6, R * 0.03); ring(R * 0.555, R * 0.012);
+
+    // ring text, with a star between the two runs on each side
+    var tr = R * 0.738, fs = R * 0.15;
+    var a1 = arcText(c, SEAL_TOP, cx, cy, tr, -Math.PI / 2, true, '700', fs, SERIF, R * 0.012, Math.PI * 1.22);
+    var a2 = arcText(c, SEAL_BOTTOM, cx, cy, tr, Math.PI / 2, false, '800', fs * 1.08, SERIF, R * 0.008, Math.PI * 0.55);
+    var gap = ((-Math.PI / 2 + a1 / 2) + (Math.PI / 2 - a2 / 2)) / 2;
+    star(c, cx + Math.cos(gap) * tr, cy + Math.sin(gap) * tr, R * 0.065, gap + Math.PI / 2);
+    star(c, cx + Math.cos(Math.PI - gap) * tr, cy + Math.sin(Math.PI - gap) * tr, R * 0.065, -gap - Math.PI / 2);
+
+    // centre: the DNCRP logo's disc, turned into ink; a drawn emblem if the logo is unavailable
+    var lr = R * 0.51;
+    c.save();
+    c.beginPath(); c.arc(cx, cy, lr, 0, TAU); c.clip();
+    if (logoOk && 'filter' in c) {
+      var iw = logoImg.naturalWidth, ih = logoImg.naturalHeight, sx = iw * 0.4986, sy = ih * 0.53, sr = ih * 0.323;
+      c.filter = 'grayscale(1) contrast(1.35)';
+      c.drawImage(logoImg, sx - sr, sy - sr, sr * 2, sr * 2, cx - lr, cy - lr, lr * 2, lr * 2);
+      c.filter = 'none';
+      c.globalCompositeOperation = 'screen';   // white stays white, dark becomes ink
+      c.fillStyle = INK; c.fillRect(cx - lr, cy - lr, lr * 2, lr * 2);
+    } else {
+      drawEmblem(c, cx, cy, lr);
+    }
+    c.restore();
+
+    // rubber-stamp texture: uneven pressure, speckles, a ragged rim
+    c.globalCompositeOperation = 'source-over';
+    for (i = 0; i < 3; i++) {
+      var ba = r() * TAU, bd = R * (0.45 + r() * 0.4), bx = cx + Math.cos(ba) * bd, by = cy + Math.sin(ba) * bd, br = R * (0.35 + r() * 0.3);
+      var bg = c.createRadialGradient(bx, by, 0, bx, by, br);
+      bg.addColorStop(0, 'rgba(255,255,255,' + (0.25 + r() * 0.2).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = bg; c.fillRect(bx - br, by - br, br * 2, br * 2);
+    }
+    var dotK = Math.max(1, R / 90), n = Math.round(R * R * 0.09);
+    for (i = 0; i < n; i++) {
+      var a = r() * TAU, d = Math.sqrt(r()) * R, dr = (0.25 + r() * r() * 1.3) * dotK;
+      c.fillStyle = 'rgba(255,255,255,' + (0.55 + r() * 0.45).toFixed(3) + ')';
+      c.beginPath(); c.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, dr, 0, TAU); c.fill();
+    }
+    c.fillStyle = '#fff';
+    for (i = 0; i < 70; i++) {
+      var ra = r() * TAU, rd = R * (0.975 + r() * 0.02);
+      c.beginPath(); c.arc(cx + Math.cos(ra) * rd, cy + Math.sin(ra) * rd, (0.6 + r() * 1.4) * dotK, 0, TAU); c.fill();
+    }
+  }
+
+  // fallback centre: scales of justice
+  function drawEmblem(c, x, y, r) {
+    c.save();
+    c.strokeStyle = INK; c.fillStyle = INK; c.lineWidth = r * 0.07; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(x, y - r * 0.62); c.lineTo(x, y + r * 0.55); c.stroke();                  // post
+    c.beginPath(); c.moveTo(x - r * 0.6, y - r * 0.4); c.lineTo(x + r * 0.6, y - r * 0.4); c.stroke(); // beam
+    c.beginPath(); c.moveTo(x - r * 0.34, y + r * 0.62); c.lineTo(x + r * 0.34, y + r * 0.62); c.stroke(); // base
+    c.beginPath(); c.arc(x, y - r * 0.66, r * 0.08, 0, TAU); c.fill();
+    [-1, 1].forEach(function (s) {
+      var px = x + s * r * 0.6, py = y - r * 0.4;
+      c.lineWidth = r * 0.035;
+      c.beginPath(); c.moveTo(px, py); c.lineTo(px - r * 0.2, py + r * 0.42); c.moveTo(px, py); c.lineTo(px + r * 0.2, py + r * 0.42); c.stroke();
+      c.beginPath(); c.moveTo(px - r * 0.26, py + r * 0.42); c.quadraticCurveTo(px, py + r * 0.66, px + r * 0.26, py + r * 0.42); c.closePath(); c.fill();
+    });
+    c.restore();
+  }
+
+  /* =========================================================
+     Choreography: everything is a pure function of time
+     ========================================================= */
+  function docPose(t) {
+    var k = easeOutQuint(seg(t, T.DOC0, T.DOC1));
+    var d = easeInOut(seg(t, T.FADE0, T.FADE1));
+    var bump = 0;
+    if (t >= T.IMPACT) { var q = t - T.IMPACT; bump = Math.exp(-q * 14) * Math.cos(q * 40); }
     return {
-      n: n, x: new Float64Array(n), y: new Float64Array(n), ox: new Float64Array(n), oy: new Float64Array(n),
-      phi: new Float64Array(n), om: new Float64Array(n),
-      pin0: null, pin1: null, rest: 10, cutEnd: -1, base: 0, sp: 10   // cutEnd: index of the freshly cut end, -1 if none
+      x: G.C.x, y: G.C.y + (1 - k) * H * 0.35, rot: lerp(0.09, -0.026, k),
+      s: (1 + 0.05 * d) * (1 - 0.012 * bump),
+      alpha: easeOutCubic(seg(t, T.DOC0, 0.45)) * (1 - d)
     };
   }
 
-  function buildRibbon() {
-    // physics nodes are fairly far apart (stiffer, like real satin);
-    // drawing goes through a smooth spline, so the curve is never faceted
-    var spacing = clamp(G.rh * 0.42, 14, 28);
-    var nL = Math.max(8, Math.round((G.C.x - G.postL.x) / spacing));
-    var nR = Math.max(8, Math.round((G.postR.x - G.C.x) / spacing));
-    var p = makePiece(nL + nR + 1);
-    for (var i = 0; i < p.n; i++) {
-      p.x[i] = i <= nL ? lerp(G.postL.x, G.C.x, i / nL) : lerp(G.C.x, G.postR.x, (i - nL) / nR);
-      p.y[i] = G.C.y;
-    }
-    p.ox.set(p.x); p.oy.set(p.y);
-    p.pin0 = G.postL; p.pin1 = G.postR; p.sp = (G.C.x - G.postL.x) / nL;
-    ribbon = { pieces: [p], cut: false, slit: 0, k: nL, spacingL: (G.C.x - G.postL.x) / nL, spacingR: (G.postR.x - G.C.x) / nR };
+  function sealPoint(t) {
+    var d = docPose(t), c = Math.cos(d.rot), s = Math.sin(d.rot), lx = G.seal.x, ly = G.seal.y;
+    return { x: d.x + (lx * c - ly * s) * d.s, y: d.y + (lx * s + ly * c) * d.s };
   }
 
-  // gentle idle twist so the satin catches light along its length
-  function idleTwist(x, t) { return 0.2 * Math.sin(x * 0.0056 + t * 0.7) + 0.08 * Math.sin(x * 0.016 - t * 0.45); }
-
-  function holdTaut(t) {
-    // before the cut the ribbon is held taut by its posts; it only breathes
-    var p = ribbon.pieces[0], n = p.n - 1;
-    var breathe = Math.sin(t * 1.3) * 1.2;
-    for (var i = 0; i < p.n; i++) {
-      var s = i / n;
-      var x = i <= ribbon.k ? lerp(G.postL.x, G.C.x, i / ribbon.k) : lerp(G.C.x, G.postR.x, (i - ribbon.k) / (n - ribbon.k));
-      var y = G.C.y + Math.sin(Math.PI * s) * breathe;
-      p.ox[i] = p.x[i]; p.oy[i] = p.y[i];
-      p.x[i] = x; p.y[i] = y;
-      p.phi[i] = idleTwist(x, t);
+  // z: height above the paper (0 = pressed). The stamp is seen from above, so height shows as scale.
+  function stampPose(t) {
+    var P = sealPoint(t), p = { x: P.x, y: P.y, z: 0, rot: 0, alpha: 1, sq: 0, s: 1 }, k, e;
+    if (t < T.DROP0) { p.alpha = 0; return p; }
+    if (t < T.HOVER0) {
+      e = easeOutCubic(seg(t, T.DROP0, T.DROP1));
+      p.z = lerp(1.25, 0.3, e); p.x += (1 - e) * W * 0.22; p.y -= (1 - e) * H * 0.6;
+      p.rot = lerp(-0.55, -0.06, e); p.alpha = sineInOut(seg(t, T.DROP0, T.DROP0 + 0.3));
+    } else if (t < T.SLAM0) {
+      k = sineInOut(seg(t, T.HOVER0, T.SLAM0));
+      p.z = 0.3 + 0.14 * k; p.rot = lerp(-0.06, 0.05, k); p.y -= Math.sin(k * Math.PI) * G.R * 0.05;
+    } else if (t < T.IMPACT) {
+      k = easeInCubic(seg(t, T.SLAM0, T.IMPACT));
+      p.z = 0.44 * (1 - k); p.rot = 0.05 * (1 - k);
+    } else if (t >= T.LIFT0) {
+      e = easeInOut(seg(t, T.LIFT0, T.LIFT0 + 0.45));   // up and away quickly, so the seal shows
+      p.z = 1.1 * e; p.x += e * W * 0.3; p.y -= e * H * 0.55; p.rot = 0.45 * e;
+      p.alpha = 1 - sineInOut(seg(t, T.LIFT0 + 0.25, T.LIFT1));
     }
-  }
-
-  function cutRibbon() {
-    var src = ribbon.pieces[0], k = ribbon.k;
-    var L = makePiece(k + 1), R = makePiece(src.n - k);
-    for (var i = 0; i <= k; i++) {
-      L.x[i] = src.x[i]; L.y[i] = src.y[i]; L.ox[i] = src.ox[i]; L.oy[i] = src.oy[i]; L.phi[i] = src.phi[i];
-    }
-    for (var j = 0; j < R.n; j++) {
-      R.x[j] = src.x[k + j]; R.y[j] = src.y[k + j]; R.ox[j] = src.ox[k + j]; R.oy[j] = src.oy[k + j]; R.phi[j] = src.phi[k + j];
-    }
-    L.sp = ribbon.spacingL; R.sp = ribbon.spacingR;
-    R.base = G.C.x - G.postL.x;   // arc-length offset: keeps the lighting pattern continuous across the cut
-    L.pin0 = G.postL; L.cutEnd = L.n - 1;
-    R.pin1 = G.postR; R.cutEnd = 0;
-    // the ribbon was stretched taut: rest lengths are shorter, so each half springs back toward its post
-    L.rest = ribbon.spacingL * 0.976; R.rest = ribbon.spacingR * 0.976;
-    // the blades' last push nudges the fresh ends down; they also start to twist
-    var push = 70 * STEP;
-    for (i = 0; i < 9; i++) {
-      var f = Math.exp(-i / 3);
-      var li = L.n - 1 - i, ri = i;
-      L.oy[li] -= push * f; R.oy[ri] -= push * f;
-      L.om[li] = 2.6 * f; R.om[ri] = -2.2 * f;
-    }
-    ribbon.pieces = [L, R];
-    ribbon.cut = true;
-  }
-
-  function stepPiece(p, dt) {
-    var i, n = p.n, g = G.gravity * dt * dt, damp = 0.986;   // satin is light: plenty of air drag
-    for (i = 0; i < n; i++) {
-      var vx = (p.x[i] - p.ox[i]) * damp, vy = (p.y[i] - p.oy[i]) * damp;
-      p.ox[i] = p.x[i]; p.oy[i] = p.y[i];
-      p.x[i] += vx; p.y[i] += vy + g;
-    }
-    var r = p.rest, r2 = r * 2 * 0.995;
-    for (var it = 0; it < 30; it++) {
-      if (p.pin0) { p.x[0] = p.pin0.x; p.y[0] = p.pin0.y; }
-      if (p.pin1) { p.x[n - 1] = p.pin1.x; p.y[n - 1] = p.pin1.y; }
-      for (i = 0; i < n - 1; i++) {
-        var dx = p.x[i + 1] - p.x[i], dy = p.y[i + 1] - p.y[i];
-        var d = Math.sqrt(dx * dx + dy * dy) || 1e-6, diff = (d - r) / d * 0.5;
-        p.x[i] += dx * diff; p.y[i] += dy * diff; p.x[i + 1] -= dx * diff; p.y[i + 1] -= dy * diff;
-      }
-      // bending stiffness: satin curves in long soft arcs instead of folding like a chain
-      for (i = 0; i < n - 2; i++) {
-        dx = p.x[i + 2] - p.x[i]; dy = p.y[i + 2] - p.y[i];
-        d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
-        if (d < r2) { diff = (d - r2) / d * 0.3; p.x[i] += dx * diff; p.y[i] += dy * diff; p.x[i + 2] -= dx * diff; p.y[i + 2] -= dy * diff; }
-      }
-      for (i = 0; i < n - 4; i += 1) {
-        dx = p.x[i + 4] - p.x[i]; dy = p.y[i + 4] - p.y[i];
-        d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
-        var r4 = r * 4 * 0.975;
-        if (d < r4) { diff = (d - r4) / d * 0.12; p.x[i] += dx * diff; p.y[i] += dy * diff; p.x[i + 4] -= dx * diff; p.y[i + 4] -= dy * diff; }
-      }
-    }
-    if (p.pin0) { p.x[0] = p.pin0.x; p.y[0] = p.pin0.y; }
-    if (p.pin1) { p.x[n - 1] = p.pin1.x; p.y[n - 1] = p.pin1.y; }
-    // twist travels along the ribbon as a damped wave; posts hold their end
-    for (i = 0; i < n; i++) {
-      var a = i > 0 ? p.phi[i - 1] : p.phi[i + 1], b = i < n - 1 ? p.phi[i + 1] : p.phi[i - 1];
-      p.om[i] += (160 * (a + b - 2 * p.phi[i]) - 1.6 * p.om[i]) * dt;
-    }
-    for (i = 0; i < n; i++) p.phi[i] += p.om[i] * dt;
-    if (p.pin0) { p.phi[0] = 0; p.om[0] = 0; }
-    if (p.pin1) { p.phi[n - 1] = 0; p.om[n - 1] = 0; }
+    if (t >= T.IMPACT) { k = t - T.IMPACT; p.sq = Math.exp(-k * 9) * Math.cos(k * 30); }
+    p.s = (1 + p.z * 1.35) * (1 - 0.04 * p.sq);
+    return p;
   }
 
   /* =========================================================
-     Scissors choreography: everything is a pure function of time
+     Drawing
      ========================================================= */
-  function openAngle(t) {
-    if (t < T.CLOSE0) return lerp(2 * Math.PI / 180, OPEN, sineInOut(seg(t, T.OPEN0, T.OPEN1)));
-    if (t < T.BITE) return lerp(OPEN, BITE_A, easeInOut(seg(t, T.CLOSE0, T.BITE)));
-    // the satin resists: the blades slow down while they shear through it
-    if (t < T.SQUEEZE1) return lerp(BITE_A, SQUEEZE_A, sineInOut(seg(t, T.BITE, T.SQUEEZE1)));
-    if (t < T.EXIT0) return lerp(SQUEEZE_A, 0, easeOutCubic(seg(t, T.SQUEEZE1, T.SHUT)));
-    return lerp(0, 11 * Math.PI / 180, sineInOut(seg(t, T.EXIT0, T.EXIT0 + 0.55))); // the hand relaxes
-  }
-
-  // how far the shear point has travelled across the ribbon (0 = lower edge, 1 = cut through)
-  function slitAt(t) {
-    var th = openAngle(t);
-    if (th <= 1e-4) return 1;
-    var h = EDGE_E / Math.tan(th);
-    return clamp((h - G.d1) / (G.d2 - G.d1), 0, 1);
-  }
-
-  function scissorsPose(t, tCut) {
-    var S = G.S, u = G.u, P = G.pivot;
-    var rot = -TILT, x = P.x, y = P.y, alpha = 1, scale = 1;
-    // approach along a curve from the lower right; stops a little short, then aligns precisely
-    var k = seg(t, T.IN0, T.IN1);
-    var short = 10 * S * (1 - sineInOut(seg(t, T.IN1 - 0.1, T.ALIGN1)));
-    x += W * 0.55 * (1 - easeOutCubic(k)) - u.x * short;
-    y += H * 0.75 * (1 - easeOutQuint(k)) - u.y * short;
-    rot += 0.55 * (1 - easeOutCubic(k)) + 0.025 * (1 - sineInOut(seg(t, T.IN1 - 0.1, T.ALIGN1)));
-    alpha = seg(t, T.IN0, T.IN0 + 0.35);
-    // the snip: a short push into the cut, then back
-    if (tCut >= 0 && t >= tCut) {
-      var j = Math.exp(-(t - tCut) * 18) * Math.sin(Math.min(t - tCut, 0.2) * 16);
-      x += u.x * 3 * S * j; y += u.y * 3 * S * j;
-    }
-    // exit: drift down-right toward the viewer, turning, and fade
-    var e = easeInCubic(seg(t, T.EXIT0, T.EXIT1));
-    if (e > 0) {
-      x += W * 0.3 * e; y += H * 0.95 * e; rot += 0.3 * e; scale = 1 + 0.22 * e;   // toward the viewer
-      alpha *= 1 - sineInOut(seg(t, T.EXIT0 + 0.08, T.EXIT0 + 0.45));
-    }
-    return { x: x, y: y, rot: rot, th: openAngle(t), alpha: alpha, scale: scale * S };
-  }
-
-  /* =========================================================
-     Scissors drawing (vector, redrawn every frame → sharp at any DPR)
-     Geometry of the FRONT half; the back half is its mirror image.
-     ========================================================= */
-  var BLADE = new Path2D('M -12 10 L -12 -200 C -12 -232 -9 -252 -6 -262 C -1 -250 8 -226 12 -190 C 15.5 -150 15.5 -80 15 -30 L 15 10 Z');
-  var BEVEL = new Path2D('M -12 2 L -12 -200 C -12 -232 -9 -252 -6 -262 C -6.6 -246 -6.4 -226 -5.6 -200 L -5.6 2 Z');
-  var SHANK = new Path2D('M 8 12 C 6 40 -4 62 -18 84 L -35 79 C -22 58 -13 38 -13 12 Z');
-  var RING = { cx: -42, cy: 130, rx: 27, ry: 37, rot: 0.32, w: 11 };
-  var FINGER = new Path2D('M -58 168 C -66 178 -66 188 -70 196 C -80 184 -78 166 -64 152 Z'); // little finger rest
-  var GEM = new Path2D('M -16 50 C -12 44 -6 44 -4 50 C -6 56 -12 60 -16 50 Z');
-
-  function ringPath(dr) {
-    var p = new Path2D();
-    p.ellipse(RING.cx, RING.cy, RING.rx + dr, RING.ry + dr, RING.rot, 0, Math.PI * 2);
-    return p;
-  }
-  var RING_MID = ringPath(0), RING_IN = ringPath(-3.6), RING_OUT = ringPath(5.2), RING_INNER_EDGE = ringPath(-5.2);
-  // everything of one half in a single path (nonzero winding: every part runs the same
-  // way round, and the ring's inner ellipse runs the other way to leave the finger hole)
-  var SILHOUETTE = (function () {
-    var p = new Path2D();
-    p.addPath(BLADE); p.addPath(SHANK); p.addPath(FINGER);
-    p.ellipse(RING.cx, RING.cy, RING.rx + RING.w / 2, RING.ry + RING.w / 2, RING.rot, 0, Math.PI * 2);
-    p.ellipse(RING.cx, RING.cy, RING.rx - RING.w / 2, RING.ry - RING.w / 2, RING.rot, Math.PI * 2, 0, true);
-    p.moveTo(18, 0); p.arc(0, 0, 18, 0, Math.PI * 2);
-    return p;
-  })();
-
-  // gold whose highlight slides as the metal turns toward or away from the light
-  function goldGradient(x0, y0, x1, y1, worldAngle, bias) {
-    var hl = clamp(0.46 + 0.26 * Math.sin(worldAngle * 2.2 + bias), 0.24, 0.72);
-    var g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, '#5A3F0F');
-    g.addColorStop(0.1, '#9B722A');
-    g.addColorStop(clamp(hl - 0.2, 0.12, 1), '#D2AE5E');
-    g.addColorStop(hl, '#FFF3CF');
-    g.addColorStop(clamp(hl + 0.07, 0, 0.96), '#F1D48C');
-    g.addColorStop(clamp(hl + 0.28, 0, 0.97), '#B38935');
-    g.addColorStop(1, '#4E360B');
+  function goldGradient(c, r) {
+    var g = c.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, '#FBF1D6'); g.addColorStop(0.3, '#E3C887'); g.addColorStop(0.55, '#9A7A34');
+    g.addColorStop(0.78, '#F3E2B3'); g.addColorStop(1, '#7A5A1E');
     return g;
   }
 
-  function drawHalf(pose, front) {
-    var a = pose.rot + (front ? pose.th : -pose.th);
+  function drawDoc(t, d) {
+    var dw = G.dw, dh = G.dh, pad = G.pad, f = G.f;
     ctx.save();
-    ctx.translate(pose.x, pose.y);
-    ctx.rotate(a);
-    ctx.scale(front ? pose.scale : -pose.scale, pose.scale);
-    var wa = front ? a : -a; // angle the polished faces see the light at
+    ctx.translate(d.x, d.y); ctx.rotate(d.rot); ctx.scale(d.s, d.s);
+    ctx.drawImage(docCv, -dw / 2 - pad, -dh / 2 - pad, dw + pad * 2, dh + pad * 2);
 
-    // cast shadow: one blurred pass of the combined silhouette, which the metal then covers
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.42)';
-    ctx.shadowBlur = 16 * pose.scale * DPR;
-    ctx.shadowOffsetX = 9 * pose.scale * DPR; ctx.shadowOffsetY = 15 * pose.scale * DPR;
-    ctx.fillStyle = '#6B4C14';
-    ctx.fill(SILHOUETTE);
-    ctx.restore();
+    var k = seg(t, T.SWEEP0, T.SWEEP1);
+    if (k > 0 && k < 1) {   // a band of light glides across the paper
+      ctx.save();
+      rrect(ctx, -dw / 2, -dh / 2, dw, dh, 8 * f); ctx.clip();
+      ctx.rotate(0.38);
+      var x = lerp(-dw * 1.1, dw * 1.1, sineInOut(k)), bw = 70 * f, a = Math.sin(k * Math.PI);
+      var g = ctx.createLinearGradient(x - bw, 0, x + bw, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,253,244,' + (0.45 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - bw, -dh * 1.2, bw * 2, dh * 2.4);
+      ctx.restore();
+    }
 
-    // handle
-    ctx.fillStyle = goldGradient(-36, 10, 8, 80, wa, 1.1); ctx.fill(SHANK);
-    ctx.fillStyle = goldGradient(-80, 150, -56, 196, wa, 2.0); ctx.fill(FINGER);
-    ctx.lineWidth = RING.w;
-    ctx.strokeStyle = goldGradient(RING.cx - RING.rx, RING.cy - RING.ry, RING.cx + RING.rx, RING.cy + RING.ry, wa, 0.4);
-    ctx.stroke(RING_MID);
-    ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,247,220,0.75)'; ctx.stroke(RING_IN);       // rolled inner rim catching light
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(58,38,6,0.8)'; ctx.stroke(RING_OUT);              // outer contour
-    ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(58,38,6,0.6)'; ctx.stroke(RING_INNER_EDGE);
-    // enamel inlay in the brand's green
-    var gem = ctx.createLinearGradient(-16, 44, -4, 58);
-    gem.addColorStop(0, '#3FAE78'); gem.addColorStop(0.5, '#155A38'); gem.addColorStop(1, '#0B2F1D');
-    ctx.fillStyle = gem; ctx.fill(GEM);
-    ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,240,200,0.8)'; ctx.stroke(GEM);
-
-    // blade body, bevelled cutting edge, engraving, honed edge glint
-    ctx.fillStyle = goldGradient(-12, 0, 15.5, 0, wa, 0); ctx.fill(BLADE);
-    var bev = ctx.createLinearGradient(-12, 0, -5.6, 0);
-    bev.addColorStop(0, 'rgba(255,250,232,0.95)'); bev.addColorStop(1, 'rgba(226,192,112,0.35)');
-    ctx.fillStyle = bev; ctx.fill(BEVEL);
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(4, -16); ctx.bezierCurveTo(6, -80, 6.5, -150, 1.5, -206);
-    ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(92,62,14,0.55)'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(5.4, -16); ctx.bezierCurveTo(7.4, -80, 7.9, -150, 2.9, -206);
-    ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,246,214,0.45)'; ctx.stroke();
-    ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(60,40,8,0.75)'; ctx.stroke(BLADE);
-    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-12, -200); ctx.bezierCurveTo(-12, -232, -9, -252, -6, -262);
-    ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,252,238,0.9)'; ctx.stroke();
-
-    // pivot boss
-    var boss = ctx.createRadialGradient(-5, -6, 1, 0, 0, 18);
-    boss.addColorStop(0, '#FFF4D2'); boss.addColorStop(0.45, '#D6B266'); boss.addColorStop(1, '#6B4C14');
-    ctx.fillStyle = boss; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(60,40,8,0.8)'; ctx.stroke();
+    if (tCut >= 0 && t >= tCut) {   // the imprint: ink spreads out from the centre
+      var m = G.R * 1.06, b = easeOutCubic(seg(t, T.IMPACT, T.BLEED1));
+      ctx.save();
+      ctx.translate(G.seal.x, G.seal.y); ctx.rotate(-0.12);
+      ctx.beginPath(); ctx.arc(0, 0, m * lerp(0.7, 1, b), 0, TAU); ctx.clip();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.93 * seg(t, T.IMPACT, T.IMPACT + 0.06);
+      ctx.drawImage(inkCv, -m, -m, m * 2, m * 2);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
-  function drawScrew(pose) {
+  function drawStampShadow(p) {
+    var Rs = G.R * 1.06, z = Math.min(p.z, 1.2);
+    var x = p.x + z * Rs * 0.5, y = p.y + z * Rs * 0.8 + Rs * 0.04, r = Rs * (1 + z * 0.3);
+    var a = p.alpha * 0.55 * (1 - Math.min(z, 1) * 0.7);
+    if (a <= 0.003) return;
+    var g = ctx.createRadialGradient(x, y, r * Math.max(0.2, 0.62 - z * 0.3), x, y, r * (1.08 + z * 0.35));
+    g.addColorStop(0, 'rgba(20,12,4,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(20,12,4,0)');
+    var rr = r * (1.08 + z * 0.35);
+    ctx.fillStyle = g; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+
+  // the seal stamp seen from above: lacquered base, gold collar, brass neck and knob
+  function drawStamp(p) {
+    var Rs = G.R * 1.06, g, i;
     ctx.save();
-    ctx.translate(pose.x, pose.y); ctx.rotate(pose.rot); ctx.scale(pose.scale, pose.scale);
-    var g = ctx.createRadialGradient(-3, -3, 0.5, 0, 0, 8.5);
-    g.addColorStop(0, '#FFFBEA'); g.addColorStop(0.5, '#E2C47E'); g.addColorStop(1, '#7A5A1E');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(60,40,8,0.9)'; ctx.stroke();
-    ctx.rotate(0.6); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(70,46,10,0.9)'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-5, 1.2); ctx.lineTo(5, 1.2); ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,246,214,0.6)'; ctx.stroke();
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.s, p.s);
+
+    // thickness of the base, seen just past its front edge
+    g = ctx.createLinearGradient(-Rs, 0, Rs, 0);
+    g.addColorStop(0, '#120a05'); g.addColorStop(0.45, '#3d2715'); g.addColorStop(1, '#120a05');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, Rs * 0.09, Rs, 0, TAU); ctx.fill();
+
+    // base top
+    g = ctx.createRadialGradient(-Rs * 0.35, -Rs * 0.4, Rs * 0.1, 0, 0, Rs);
+    g.addColorStop(0, '#6b4527'); g.addColorStop(0.55, '#4a2e18'); g.addColorStop(1, '#26170b');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Rs, 0, TAU); ctx.fill();
+
+    // gold bevel, engraved line and studs
+    ctx.strokeStyle = goldGradient(ctx, Rs); ctx.lineWidth = Rs * 0.05;
+    ctx.beginPath(); ctx.arc(0, 0, Rs * 0.965, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(227,200,135,.5)'; ctx.lineWidth = Rs * 0.012;
+    ctx.beginPath(); ctx.arc(0, 0, Rs * 0.82, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(243,226,179,.75)';
+    for (i = 0; i < 24; i++) {
+      var a = i * TAU / 24;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * Rs * 0.89, Math.sin(a) * Rs * 0.89, Rs * 0.014, 0, TAU); ctx.fill();
+    }
+
+    // collar shadow on the base, then the gold collar
+    g = ctx.createRadialGradient(Rs * 0.05, Rs * 0.08, Rs * 0.5, Rs * 0.05, Rs * 0.08, Rs * 0.8);
+    g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(-Rs, -Rs, Rs * 2, Rs * 2);
+    ctx.fillStyle = goldGradient(ctx, Rs * 0.56);
+    ctx.beginPath(); ctx.arc(0, 0, Rs * 0.56, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,60,20,.6)'; ctx.lineWidth = Rs * 0.02; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,250,236,.55)'; ctx.lineWidth = Rs * 0.012;
+    ctx.beginPath(); ctx.arc(0, 0, Rs * 0.52, Math.PI * 0.9, Math.PI * 1.7); ctx.stroke();
+
+    // neck
+    g = ctx.createRadialGradient(-Rs * 0.1, -Rs * 0.14, Rs * 0.02, 0, 0, Rs * 0.4);
+    g.addColorStop(0, '#E3C887'); g.addColorStop(0.6, '#9A7A34'); g.addColorStop(1, '#5A3F12');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Rs * 0.38, 0, TAU); ctx.fill();
+
+    // knob: a polished sphere, nearer the viewer so it sits a little higher
+    var ky = -Rs * 0.05;
+    g = ctx.createRadialGradient(Rs * 0.03, ky + Rs * 0.06, Rs * 0.2, Rs * 0.03, ky + Rs * 0.06, Rs * 0.38);
+    g.addColorStop(0, 'rgba(40,25,5,.55)'); g.addColorStop(1, 'rgba(40,25,5,0)');
+    ctx.fillStyle = g; ctx.fillRect(-Rs * 0.45, -Rs * 0.45, Rs * 0.9, Rs * 0.9);
+    g = ctx.createRadialGradient(-Rs * 0.1, ky - Rs * 0.11, Rs * 0.02, 0, ky, Rs * 0.3);
+    g.addColorStop(0, '#FFF8E4'); g.addColorStop(0.25, '#F3D98F'); g.addColorStop(0.62, '#C9A04A'); g.addColorStop(1, '#6E4E16');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, ky, Rs * 0.3, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(122,90,30,.55)'; star(ctx, 0, ky, Rs * 0.1, 0);
+    ctx.fillStyle = 'rgba(255,253,244,.7)';
+    ctx.beginPath(); ctx.ellipse(-Rs * 0.11, ky - Rs * 0.13, Rs * 0.07, Rs * 0.035, -0.6, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
-  function localToWorld(pose, front, lx, ly) {
-    var a = pose.rot + (front ? pose.th : -pose.th), s = pose.scale;
-    lx *= front ? s : -s; ly *= s;
-    return { x: pose.x + lx * Math.cos(a) - ly * Math.sin(a), y: pose.y + lx * Math.sin(a) + ly * Math.cos(a) };
-  }
-
-  /* =========================================================
-     Satin drawing
-     ========================================================= */
-  // key light from the upper left and in front; H is the half-vector toward the viewer
-  var LX = -0.3, LY = -0.6, LZ = 0.74, HX, HY, HZ;
-  (function () { var l = Math.sqrt(LX * LX + LY * LY + LZ * LZ); LX /= l; LY /= l; LZ /= l;
-    var hx = LX, hy = LY, hz = LZ + 1, h = Math.sqrt(hx * hx + hy * hy + hz * hz); HX = hx / h; HY = hy / h; HZ = hz / h; })();
-  var RED = [150, 14, 32], DEEP = [58, 4, 13], SPEC = [255, 205, 196];
-  function rgb(c, m) { return 'rgb(' + clamp(c[0] * m | 0, 0, 255) + ',' + clamp(c[1] * m | 0, 0, 255) + ',' + clamp(c[2] * m | 0, 0, 255) + ')'; }
-  function mixRgb(c, m, s, k) {
-    return 'rgb(' + clamp(lerp(c[0] * m, s[0], k) | 0, 0, 255) + ',' + clamp(lerp(c[1] * m, s[1], k) | 0, 0, 255) + ',' + clamp(lerp(c[2] * m, s[2], k) | 0, 0, 255) + ')';
-  }
-
-  // dense, spline-smoothed copy of a piece for drawing
-  var DX = [], DY = [], DP = [], DS = [];
-  var TX = [], TY = [], BX = [], BY = [], NX = [], NY = [], TGX = [], TGY = [], HWv = [];
-
-  function resample(p) {
-    var n = p.n, sub = Math.max(2, Math.ceil(p.sp / 5)), m = 0;
-    for (var i = 0; i < n - 1; i++) {
-      var i0 = i > 0 ? i - 1 : 0, i3 = i + 2 < n ? i + 2 : n - 1;
-      var x0 = p.x[i0], y0 = p.y[i0], x1 = p.x[i], y1 = p.y[i], x2 = p.x[i + 1], y2 = p.y[i + 1], x3 = p.x[i3], y3 = p.y[i3];
-      for (var k = 0; k < sub; k++) {
-        var u = k / sub, u2 = u * u, u3 = u2 * u;   // Catmull-Rom
-        DX[m] = 0.5 * (2 * x1 + (-x0 + x2) * u + (2 * x0 - 5 * x1 + 4 * x2 - x3) * u2 + (-x0 + 3 * x1 - 3 * x2 + x3) * u3);
-        DY[m] = 0.5 * (2 * y1 + (-y0 + y2) * u + (2 * y0 - 5 * y1 + 4 * y2 - y3) * u2 + (-y0 + 3 * y1 - 3 * y2 + y3) * u3);
-        DP[m] = lerp(p.phi[i], p.phi[i + 1], u);
-        DS[m] = p.base + (i + u) * p.sp;
-        m++;
-      }
-    }
-    DX[m] = p.x[n - 1]; DY[m] = p.y[n - 1]; DP[m] = p.phi[n - 1]; DS[m] = p.base + (n - 1) * p.sp;
-    return m + 1;
-  }
-
-  function pieceEdges(p, n) {
-    var tanA = Math.tan(TILT), cutEnd = p.cutEnd < 0 ? -1 : p.cutEnd === 0 ? 0 : n - 1;
-    for (var i = 0; i < n; i++) {
-      var i0 = i > 0 ? i - 1 : i, i1 = i < n - 1 ? i + 1 : i;
-      var tx = DX[i1] - DX[i0], ty = DY[i1] - DY[i0], l = Math.sqrt(tx * tx + ty * ty) || 1;
-      tx /= l; ty /= l;
-      var nx = -ty, ny = tx;
-      var c = Math.cos(DP[i]);
-      var hw = G.hw * Math.max(Math.abs(c), 0.07);
-      TGX[i] = tx; TGY[i] = ty; NX[i] = nx; NY[i] = ny; HWv[i] = hw;
-      TX[i] = DX[i] - nx * hw; TY[i] = DY[i] - ny * hw;
-      BX[i] = DX[i] + nx * hw; BY[i] = DY[i] + ny * hw;
-      if (i === cutEnd) {
-        // the cut follows the blade line, so the fresh end is slanted
-        var s = hw * tanA * (c >= 0 ? 1 : -1);
-        TX[i] -= tx * s; TY[i] -= ty * s; BX[i] += tx * s; BY[i] += ty * s;
-      }
-    }
-    return cutEnd;
-  }
-
-  function drawPiece(p, t, sweepX) {
-    var n = resample(p), i;
-    var ce = pieceEdges(p, n);
-
-    // soft cast shadow: the silhouette, offset, filled and then widened in six faint steps at low
-    // opacity. One path, no blur filter: cheap at any resolution, overlaps never double up.
-    // (traced through every 4th spline point: the shadow is soft, so fewer vertices to stroke)
-    var sil = new Path2D(), stepS = 4;
-    sil.moveTo(TX[0], TY[0]);
-    for (i = stepS; i < n - 1; i += stepS) sil.lineTo(TX[i], TY[i]);
-    sil.lineTo(TX[n - 1], TY[n - 1]); sil.lineTo(BX[n - 1], BY[n - 1]);
-    for (i = n - 1 - stepS; i > 0; i -= stepS) sil.lineTo(BX[i], BY[i]);
-    sil.lineTo(BX[0], BY[0]);
-    sil.closePath();
-    ctx.save();
-    ctx.translate(G.rh * 0.12, G.rh * 0.4);
-    ctx.lineJoin = 'round';
-    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fill(sil);
-    ctx.strokeStyle = 'rgba(0,0,0,0.045)';
-    for (var sw = 1; sw <= 6; sw++) { ctx.lineWidth = G.rh * 0.13 * sw; ctx.stroke(sil); }
-    ctx.restore();
-
-    // satin, filled in short runs (~8 px). Each run is lit from its own surface normal:
-    // the normal comes from the twist (phi) and a gentle lengthwise undulation (psi),
-    // so the sheen rolls along the ribbon.
-    var run = Math.max(1, Math.round(8 / Math.max(1, p.sp / Math.max(2, Math.ceil(p.sp / 5)))));
-    for (var i0 = 0; i0 < n - 1; i0 += run) {
-      var i1 = Math.min(i0 + run, n - 1), im = (i0 + i1) >> 1;
-      var phi = DP[im], c = Math.cos(phi), front = c >= 0;
-      var sx = DS[im];   // position along the original ribbon, in px
-      var psi = 0.42 * Math.sin(sx * 0.005 + t * 0.55) + 0.2 * Math.sin(sx * 0.0016 - t * 0.35 + 1);
-      var nx = Math.sin(psi) * c, ny = -Math.sin(phi), nz = Math.cos(psi) * c;
-      if (!front) { nx = -nx; ny = -ny; nz = -nz; }
-      var dif = Math.max(0, nx * LX + ny * LY + nz * LZ);
-      var spec = Math.pow(Math.max(0, nx * HX + ny * HY + nz * HZ), 8);
-      var tx = TGX[im], ty = TGY[im];
-      var aniso = 0.5 + 0.5 * Math.cos(2 * (Math.atan2(ty, tx) - 0.3));   // satin sheen follows the weave
-      var sweep = sweepX > -1e5 ? Math.exp(-Math.pow((DX[im] - sweepX) / (W * 0.09), 2)) : 0;
-      var L = (front ? 0.34 + 0.82 * dif : 0.26 + 0.55 * dif) + sweep * 0.12;
-      var K = clamp(spec * (front ? 1.05 : 0.22) * (0.45 + 0.55 * aniso) + sweep * 0.32, 0, 0.9);
-
-      var g = ctx.createLinearGradient(TX[im], TY[im], BX[im], BY[im]);
-      // 7 stops: stays on the GPU's fast gradient path (more than 8 falls back to a texture)
-      g.addColorStop(0, rgb(DEEP, L * 0.8));
-      g.addColorStop(0.05, rgb(RED, L * 1.04));                      // woven selvedge
-      g.addColorStop(0.22, mixRgb(RED, L * 0.95, SPEC, K * 0.5));
-      g.addColorStop(0.5, mixRgb(RED, L * 1.05, SPEC, K * 0.7));
-      g.addColorStop(0.8, mixRgb(RED, L * 0.94, SPEC, K * 0.42));
-      g.addColorStop(0.95, rgb(RED, L * 0.98));
-      g.addColorStop(1, rgb(DEEP, L * 0.72));
-      ctx.fillStyle = g;
-
-      // overlap the next run by half a pixel so no seams show
-      var ex = TGX[i1] * 0.6, ey = TGY[i1] * 0.6, e1 = i1 === n - 1 ? 0 : 1;
-      ctx.beginPath();
-      ctx.moveTo(TX[i0], TY[i0]);
-      for (i = i0 + 1; i < i1; i++) ctx.lineTo(TX[i], TY[i]);
-      ctx.lineTo(TX[i1] + ex * e1, TY[i1] + ey * e1);
-      ctx.lineTo(BX[i1] + ex * e1, BY[i1] + ey * e1);
-      for (i = i1 - 1; i >= i0; i--) ctx.lineTo(BX[i], BY[i]);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // selvedge threads along both edges
-    ctx.lineWidth = Math.max(0.6, G.rh * 0.014);
-    ctx.strokeStyle = 'rgba(255,170,170,0.16)';
-    for (var side = -1; side <= 1; side += 2) {
-      ctx.beginPath();
-      for (i = 0; i < n; i = i === n - 1 ? n : Math.min(i + 2, n - 1)) {
-        var off = (HWv[i] - G.rh * 0.07) * side;
-        var px = DX[i] + NX[i] * off, py = DY[i] + NY[i] * off;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-
-    // the fresh cut edge: a thin bright line of cut fibres
-    if (ce >= 0) {
-      ctx.beginPath(); ctx.moveTo(TX[ce], TY[ce]); ctx.lineTo(BX[ce], BY[ce]);
-      ctx.lineWidth = Math.max(0.8, G.rh * 0.02); ctx.strokeStyle = 'rgba(255,190,180,0.5)'; ctx.stroke();
-    }
-  }
-
-  function drawSlit(prog) {
-    // the shear line growing from the lower edge up through the satin
-    if (prog <= 0) return;
-    var tanA = Math.tan(TILT), hw = G.hw, C = G.C;
-    var bx = C.x + hw * tanA, by = C.y + hw, tx = C.x - hw * tanA, ty = C.y - hw;
-    var ex = lerp(bx, tx, prog), ey = lerp(by, ty, prog);
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey);
-    ctx.lineWidth = Math.max(1.4, G.rh * 0.035); ctx.strokeStyle = 'rgba(28,0,4,0.85)'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(bx + 1.2, by); ctx.lineTo(ex + 1.2, ey);
-    ctx.lineWidth = Math.max(0.6, G.rh * 0.012); ctx.strokeStyle = 'rgba(255,200,190,0.45)'; ctx.stroke();
-  }
-
-  /* =========================================================
-     Effects: golden flash at the cut, sparks, glitter, gold flakes
-     ========================================================= */
-  var sparks = [], glitter = [], flakes = [];
-  var FOIL = [['#F3E2B3', '#B8954A'], ['#E3C887', '#9A7A34'], ['#FBF1D6', '#CDBF98'], ['#CFAE62', '#7A5A1E']];
+  /* ---------- Sparks, glitter, shockwave and glow ---------- */
+  var sparks = [], glitter = [];
 
   function burst() {
-    var C = G.C, S = G.S, i, a, sp;
-    for (i = 0; i < 22; i++) {
-      a = rand(0, Math.PI * 2); sp = rand(160, 470) * S;
-      sparks.push({ x: C.x, y: C.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60 * S, life: 1, decay: rand(1.6, 2.8) });
+    var P = G.P, R = G.R, S = G.S, i, a, ox, oy, tg, sp;
+    for (i = 0; i < 34; i++) {   // thrown off the rim, partly along it
+      a = rand(0, TAU); ox = Math.cos(a); oy = Math.sin(a); tg = rnd() < 0.5 ? -1 : 1; sp = rand(200, 520) * S;
+      sparks.push({ x: P.x + ox * R * 1.02, y: P.y + oy * R * 1.02,
+        vx: (ox * 0.75 - oy * tg * 0.6) * sp, vy: (oy * 0.75 + ox * tg * 0.6) * sp - 40 * S, life: 1, decay: rand(1.6, 2.8) });
     }
-    for (i = 0; i < 26; i++) {
-      a = rand(0, Math.PI * 2); sp = rand(30, 190) * S;
-      glitter.push({ x: C.x + rand(-6, 6), y: C.y + rand(-G.hw, G.hw), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70 * S,
+    for (i = 0; i < 30; i++) {
+      a = rand(0, TAU); ox = Math.cos(a); oy = Math.sin(a); sp = rand(30, 200) * S;
+      glitter.push({ x: P.x + ox * R * rand(0.95, 1.1), y: P.y + oy * R * rand(0.95, 1.1), vx: ox * sp, vy: oy * sp - 70 * S,
         r: rand(0.8, 1.8) * Math.max(S, 0.8), life: 1, decay: rand(0.45, 0.85), tw: rand(0, 6.28) });
-    }
-  }
-  function goldFall(n) {
-    for (var i = 0; i < n; i++) {
-      flakes.push({ x: rand(0.08, 0.92) * W, y: rand(-H * 0.45, -12), vx: rand(-14, 14), vy: rand(55, 110),
-        w: rand(4, 7), h: rand(6, 10), rot: rand(0, 6.28), vr: rand(-2.4, 2.4),
-        flip: rand(0, 6.28), vf: rand(2.4, 5), sway: rand(0, 6.28), c: FOIL[(rnd() * FOIL.length) | 0] });
     }
   }
 
@@ -572,32 +537,44 @@
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.decay * dt; s.tw += 14 * dt;
       if (s.life <= 0) glitter.splice(i, 1);
     }
-    for (i = flakes.length - 1; i >= 0; i--) {
-      s = flakes[i]; s.sway += 2.4 * dt;
-      s.x += (s.vx + Math.sin(s.sway) * 26) * dt; s.y += s.vy * dt; s.rot += s.vr * dt; s.flip += s.vf * dt;
-      if (s.y > H + 20) flakes.splice(i, 1);
-    }
   }
 
   function drawFx(t, tCut) {
-    var i, s;
+    var i, s, R = G.R;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     if (tCut >= 0 && t >= tCut) {
-      var k = t - tCut, a = k < 0.05 ? k / 0.05 : Math.exp(-(k - 0.05) * 6.5);
-      if (a > 0.004) {
-        var r = G.rh * (1.6 + k * 2.6);
-        var g = ctx.createRadialGradient(G.C.x, G.C.y, 0, G.C.x, G.C.y, r);
-        g.addColorStop(0, 'rgba(255,248,225,' + (0.6 * a).toFixed(3) + ')');
-        g.addColorStop(0.35, 'rgba(243,214,140,' + (0.22 * a).toFixed(3) + ')');
+      var P = G.P, k = t - tCut, a = k < 0.05 ? k / 0.05 : Math.exp(-(k - 0.05) * 6.5);
+      if (a > 0.004) {   // flash around the stamp, and a fine horizontal light streak
+        var r = R * (1.4 + k * 2.2), r0 = R * 0.95 / r;   // a halo around the stamp, clear inside it
+        var g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, r);
+        g.addColorStop(0, 'rgba(255,248,225,0)');
+        g.addColorStop(r0, 'rgba(255,248,225,' + (0.42 * a).toFixed(3) + ')');
+        g.addColorStop(lerp(r0, 1, 0.35), 'rgba(243,214,140,' + (0.16 * a).toFixed(3) + ')');
         g.addColorStop(1, 'rgba(243,214,140,0)');
-        ctx.fillStyle = g; ctx.fillRect(G.C.x - r, G.C.y - r, r * 2, r * 2);
-        // a fine horizontal light streak, like a lens catching the flash
-        var sw = W * (0.18 + k * 0.5), sh = Math.max(1, G.S * 1.4);
-        var lg = ctx.createLinearGradient(G.C.x - sw, 0, G.C.x + sw, 0);
+        ctx.fillStyle = g; ctx.fillRect(P.x - r, P.y - r, r * 2, r * 2);
+        var sw = W * (0.2 + k * 0.5), sh = Math.max(1, G.S * 1.4);
+        var lg = ctx.createLinearGradient(P.x - sw, 0, P.x + sw, 0);
         lg.addColorStop(0, 'rgba(255,240,200,0)'); lg.addColorStop(0.5, 'rgba(255,244,214,' + (0.42 * a).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,240,200,0)');
-        ctx.fillStyle = lg; ctx.fillRect(G.C.x - sw, G.C.y - sh / 2, sw * 2, sh);
+        ctx.fillStyle = lg; ctx.fillRect(P.x - sw, P.y - sh / 2, sw * 2, sh);
       }
+      var w = seg(k, 0, 0.6);   // shockwave ring
+      if (w > 0 && w < 1) {
+        ctx.strokeStyle = 'rgba(243,214,140,' + (0.6 * (1 - w) * (1 - w)).toFixed(3) + ')';
+        ctx.lineWidth = R * 0.05 * (1 - w) + 1;
+        ctx.beginPath(); ctx.arc(P.x, P.y, R * (1.05 + easeOutCubic(w) * 1.6), 0, TAU); ctx.stroke();
+      }
+    }
+    var gk = seg(t, T.GLOW0, T.GLOW1);
+    if (gk > 0 && gk < 1 && tCut >= 0) {   // the imprint glows once, red to gold
+      var Q = sealPoint(t), ga = Math.sin(gk * Math.PI), gr = R * (1.02 + 0.35 * gk);
+      var gg = ctx.createRadialGradient(Q.x, Q.y, 0, Q.x, Q.y, R * 1.55);   // clear over the imprint itself
+      gg.addColorStop(0, 'rgba(230,120,90,0)'); gg.addColorStop(0.62, 'rgba(230,120,90,0)');
+      gg.addColorStop(0.68, 'rgba(230,120,90,' + (0.16 * ga).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(243,214,140,0)');
+      ctx.fillStyle = gg; ctx.fillRect(Q.x - R * 1.6, Q.y - R * 1.6, R * 3.2, R * 3.2);
+      ctx.strokeStyle = 'rgba(243,214,140,' + (0.7 * ga).toFixed(3) + ')';
+      ctx.lineWidth = R * 0.035 * (1 - gk) + 0.8;
+      ctx.beginPath(); ctx.arc(Q.x, Q.y, gr, 0, TAU); ctx.stroke();
     }
     ctx.lineCap = 'round';
     for (i = 0; i < sparks.length; i++) {
@@ -610,40 +587,15 @@
       s = glitter[i];
       var tw = 0.55 + 0.45 * Math.sin(s.tw);
       ctx.fillStyle = 'rgba(243,226,179,' + (s.life * tw).toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
     }
-    ctx.restore();
-    for (i = 0; i < flakes.length; i++) {
-      s = flakes[i];
-      var face = Math.cos(s.flip);
-      ctx.save();
-      ctx.globalAlpha = 0.85;
-      ctx.translate(s.x, s.y); ctx.rotate(s.rot); ctx.scale(1, Math.max(0.12, Math.abs(face)));
-      ctx.fillStyle = face > 0 ? s.c[0] : s.c[1];
-      ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
-      ctx.restore();
-    }
-  }
-
-  // small four-point glint travelling to the blade tip as the scissors settle
-  function drawGlint(pose, t) {
-    var k = seg(t, 1.85, 2.4);
-    if (k <= 0 || k >= 1) return;
-    var a = Math.sin(k * Math.PI), p = localToWorld(pose, true, -6, -258), r = 14 * G.S * (0.6 + a * 0.5);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.6);
-    g.addColorStop(0, 'rgba(255,248,226,' + (0.55 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,248,226,0)');
-    ctx.fillStyle = g; ctx.fillRect(p.x - r * 2, p.y - r * 2, r * 4, r * 4);
-    ctx.strokeStyle = 'rgba(255,250,236,' + (0.85 * a).toFixed(3) + ')'; ctx.lineWidth = Math.max(0.8, G.S); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(p.x - r, p.y); ctx.lineTo(p.x + r, p.y); ctx.moveTo(p.x, p.y - r * 1.3); ctx.lineTo(p.x, p.y + r * 1.3); ctx.stroke();
     ctx.restore();
   }
 
   /* =========================================================
      Clock
      ========================================================= */
-  var simT = 0, tCut = -1, acc = 0, raf = 0, lastTs = 0, running = false, released = false;
+  var simT = 0, tCut = -1, acc = 0, raf = 0, lastTs = 0, running = false, cleared = false;
   var applied = {};
   var stats = { frames: 0, worst: 0, sum: 0, work: 0, workWorst: 0, cer: { n: 0, sum: 0, worst: 0 }, show: { n: 0, sum: 0, worst: 0 } };
 
@@ -655,29 +607,21 @@
     if (name === 'is-present') startShots();
   }
 
+  function onImpact() {
+    tCut = T.IMPACT;
+    G.P = sealPoint(T.IMPACT);
+    burst();
+    if (live && fw) fw.start();   // fireworks + sound the instant the seal lands
+  }
+
   function step() {
     simT += STEP;
-    var t = simT;
-    if (!ribbon.cut) {
-      holdTaut(t);
-      ribbon.slit = t >= T.CLOSE0 ? slitAt(t) : 0;   // only the closing stroke cuts
-      if (t >= T.BITE && ribbon.slit >= 1) {
-        tCut = t; cutRibbon(); burst();
-        if (live && fw) fw.start();   // fireworks + sound the instant the blades shut
-      }
-    } else {
-      if (!released && t >= T.RELEASE) {
-        released = true;
-        ribbon.pieces.forEach(function (p) { p.pin0 = null; p.pin1 = null; });
-      }
-      ribbon.pieces.forEach(function (p) { stepPiece(p, STEP); });
-      if (flakes.length === 0 && t > tCut + 0.25 && t < tCut + 0.3) goldFall(18);
-    }
+    if (tCut < 0 && simT >= T.IMPACT) onImpact();
     stepFx(STEP);
   }
 
-  // Fade a group of drawings as ONE layer, so overlapping metal parts don't show
-  // through each other while the scissors fade in or out. Only used while fading.
+  // Fade a group of drawings as ONE layer, so overlapping parts don't show
+  // through each other while they fade in or out. Only used while fading.
   var layer = null, lctx = null;
   function withAlpha(alpha, draw) {
     if (alpha >= 0.999) { draw(); return; }
@@ -696,30 +640,29 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // a slow, barely-there push-in toward the cut point
-    var push = 1 + 0.035 * (1 - easeOutCubic(seg(t, 0, 2.7)));
+    // the slam shakes the stage for a moment
+    if (tCut >= 0 && t >= tCut && t - tCut < 0.4) {
+      var q = t - tCut, amp = G.R * 0.055 * Math.exp(-q * 13);
+      ctx.translate(amp * Math.sin(q * 96), amp * Math.cos(q * 71) * 0.8);
+    }
+    // a slow, barely-there push-in toward the document
+    var push = 1 + 0.035 * (1 - easeOutCubic(seg(t, 0, 2.4)));
     ctx.translate(G.C.x, G.C.y); ctx.scale(push, push); ctx.translate(-G.C.x, -G.C.y);
 
-    var pose = scissorsPose(t, tCut);
-    var ribbonAlpha = easeOutCubic(seg(t, 0, 0.6));
-
-    // warm light pooled around the scissors
-    if (pose.alpha > 0) {
-      var lc = localToWorld(pose, true, 0, -120), lr = 300 * pose.scale;
-      var lg = ctx.createRadialGradient(lc.x, lc.y, 0, lc.x, lc.y, lr);
-      lg.addColorStop(0, 'rgba(251,236,196,' + (0.09 * pose.alpha).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(251,236,196,0)');
-      ctx.fillStyle = lg; ctx.fillRect(lc.x - lr, lc.y - lr, lr * 2, lr * 2);
+    var d = docPose(t);
+    if (d.alpha > 0.002) {
+      var lr = G.dh * 0.95;   // warm light pooled behind the document
+      var lg = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, lr);
+      lg.addColorStop(0, 'rgba(251,236,196,' + (0.09 * d.alpha).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(251,236,196,0)');
+      ctx.fillStyle = lg; ctx.fillRect(d.x - lr, d.y - lr, lr * 2, lr * 2);
+      withAlpha(d.alpha, function () { drawDoc(t, d); });
     }
 
-    if (pose.alpha > 0) withAlpha(pose.alpha, function () { drawHalf(pose, false); });
-
-    var sweepX = ribbon.cut ? -1e6 : lerp(-W * 0.3, W * 1.3, sineInOut(seg(t, 0.4, 2.6)));
-    ctx.globalAlpha = ribbonAlpha;
-    ribbon.pieces.forEach(function (p) { drawPiece(p, t, sweepX); });
-    if (!ribbon.cut) drawSlit(ribbon.slit);
-    ctx.globalAlpha = 1;
-
-    if (pose.alpha > 0) withAlpha(pose.alpha, function () { drawHalf(pose, true); drawScrew(pose); drawGlint(pose, t); });
+    var p = stampPose(t);
+    if (p.alpha > 0.002) {
+      drawStampShadow(p);
+      withAlpha(p.alpha, function () { drawStamp(p); });
+    }
     drawFx(t, tCut);
   }
 
@@ -743,15 +686,18 @@
     while (acc >= STEP) { step(); acc -= STEP; }
     var t = simT + acc;
     stageFor(t);
-    if (t < T.END || sparks.length || glitter.length) {
+    var drawing = t < T.END || sparks.length || glitter.length;
+    if (drawing) {
       render(t);
       var work = performance.now() - w0;
       stats.work += work; if (work > stats.workWorst) stats.workWorst = work;
-      raf = requestAnimationFrame(frame);
-    } else {
-      running = false;
+    } else if (!cleared) {
+      cleared = true;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, stage.width, stage.height);
     }
+    // the clock keeps running (drawing nothing) until the present stage has been reached
+    if (drawing || !applied['is-present']) raf = requestAnimationFrame(frame);
+    else running = false;
   }
 
   /* ---------- Phone: start centred on screen, then settle into its slot ---------- */
@@ -779,11 +725,11 @@
   }
 
   function resetSim() {
-    seed = 20261202;
-    simT = 0; tCut = -1; acc = 0; lastTs = 0; released = false; applied = {};
-    sparks = []; glitter = []; flakes = [];
+    rnd = makeRng(20261202);
+    simT = 0; tCut = -1; acc = 0; lastTs = 0; applied = {}; cleared = false;
+    sparks = []; glitter = [];
     stats = { frames: 0, worst: 0, sum: 0, work: 0, workWorst: 0, cer: { n: 0, sum: 0, worst: 0 }, show: { n: 0, sum: 0, worst: 0 } };
-    layout(); buildRibbon();
+    layout();
   }
 
   function run(seekTo) {
@@ -851,9 +797,8 @@
   closeBtn.addEventListener('click', close);
   window.addEventListener('resize', function () {
     if (overlay.hidden || !G) return;
-    var cut = ribbon && ribbon.cut;
-    layout();
-    if (!cut) buildRibbon();      // still taut: rebuild it for the new stage
+    layout();                                       // re-fits the document and seal, redraws their artwork
+    if (tCut >= 0) G.P = sealPoint(T.IMPACT);       // sparks and flash follow the seal's new position
     if (applied['is-showcase']) measurePhone();
     if (!running && simT > 0) render(simT);   // a frozen preview frame: redraw it at the new size
   });

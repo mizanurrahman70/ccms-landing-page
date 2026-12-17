@@ -1,5 +1,5 @@
 /* =========================================================
-   Fireworks + confetti, started the instant the ribbon is cut.
+   Fireworks + confetti, started the instant the seal stamp lands.
    The visual effect is the original launch fireworks. The opening
    salvo bursts straight away (no rise time); a few rockets follow,
    then the show ends by itself after ~4 s and fades out.

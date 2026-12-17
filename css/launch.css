@@ -1,11 +1,12 @@
 /* =========================================================
    Launch experience
-   1. Ceremony — red satin ribbon and gold scissors, simulated and
-      drawn on one HiDPI canvas (.lx-stage) by celebration.js
+   1. Ceremony — DNCRP's brass seal stamp lands on the app's approval
+      document, drawn on one HiDPI canvas (.lx-stage) by celebration.js
    2. Showcase — a smartphone approaches the viewer, settles to one
       side, and the app introduction appears beside it
    Stage classes set by celebration.js on its own clock:
    .is-ceremony → .is-cut → .is-showcase → .is-present
+   (.is-cut = the seal has landed; the name dates from the earlier ribbon ceremony)
    ========================================================= */
 .lx {
   position: fixed; inset: 0; z-index: 60; overflow: hidden; isolation: isolate; color: var(--ivory);
@@ -67,7 +68,7 @@
   --ph-r: calc(var(--ph-w) * .17);          /* outer corner radius */
   --ph-f: 3.5px;                            /* metal frame */
   --ph-b: calc(var(--ph-w) * .028);         /* black bezel */
-  --ry: 16deg;                              /* angle after the ribbon cut */
+  --ry: 16deg;                              /* angle once the seal has landed */
   position: absolute; inset: 0; z-index: 5; overflow-x: hidden; overflow-y: auto;
   visibility: hidden;
 }
@@ -190,7 +191,7 @@
 .lx.is-present .show-copy > .show-dl { animation-delay: 1.25s; }
 @keyframes lxRise { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
 
-/* "শুভ উদ্বোধন" — a small gold ribbon banner that unfurls from its centre, echoing the cut ribbon */
+/* "শুভ উদ্বোধন" — a small gold ribbon banner that unfurls from its centre */
 .show-hello { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 22px; }
 .hello-wrap { display: inline-flex; filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
 .hello-ribbon {
