@@ -1,14 +1,18 @@
 /* =========================================================
-   Fireworks + confetti, started the instant the seal stamp lands.
+   Fireworks + confetti, started the instant the phone comes out of
+   the launch portal.
    The visual effect is the original launch fireworks. The opening
    salvo bursts straight away (no rise time); a few rockets follow,
    then the show ends by itself after ~4 s and fades out.
 
    Sound is synthesised with Web Audio (no files to load) and is
    triggered by the same call that draws each burst, so it can't
-   drift. Each burst = sharp crack + low chest thump + mid blast,
+   drift. Each burst = soft crack + low thump + mid blast, kept gentle,
    sent through an outdoor reverb with building echoes.
-   API: window.LxFireworks.unlock() / .start() / .stop()
+   A cinematic soundtrack for the portal shares the same audio graph:
+   cue('boot' | 'scan' | 'lock' | 'rise' | 'hit', duration) — see
+   "Cinematic soundtrack" below for what each cue plays.
+   API: window.LxFireworks.unlock() / .start() / .stop() / .cue(name)
    ========================================================= */
 (function () {
   var overlay = document.getElementById('launchOverlay');
@@ -89,24 +93,51 @@
         var d = noiseBuf.getChannelData(0);
         for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         irBuf = makeIR();
+        hallBuf = makeHall();
       }
-      if (actx.state === 'suspended') actx.resume();
-    } catch (e) { actx = null; }
+      if (actx.state !== 'running') actx.resume().catch(function (e) { console.warn('[launch audio] resume failed:', e); });
+      // play one silent sample inside the click: some browsers only unlock audio this way
+      var src = actx.createBufferSource();
+      src.buffer = actx.createBuffer(1, 1, actx.sampleRate);
+      src.connect(actx.destination); src.start(0);
+    } catch (e) {
+      console.warn('[launch audio] could not start audio:', e);
+      actx = null;
+    }
   }
+
+  // any later click or key inside the overlay also wakes the audio, in case it was suspended
+  ['pointerdown', 'keydown'].forEach(function (type) {
+    overlay.addEventListener(type, function () { if (actx && actx.state !== 'running') actx.resume().catch(function () {}); });
+  });
 
   function openBus() {
     if (!actx) return;
+    peakMax = 0;
     var b = {};
     b.comp = actx.createDynamicsCompressor();
-    b.comp.threshold.value = -10; b.comp.knee.value = 8; b.comp.ratio.value = 4;
-    b.comp.attack.value = 0.002; b.comp.release.value = 0.3;
-    b.out = actx.createGain(); b.out.gain.value = 0.9;
+    b.comp.threshold.value = -6; b.comp.knee.value = 8; b.comp.ratio.value = 2.5;
+    b.comp.attack.value = 0.004; b.comp.release.value = 0.3;
+    b.out = actx.createGain(); b.out.gain.value = 0.22;   // master volume: quiet, background level
+    b.tone = actx.createBiquadFilter(); b.tone.type = 'lowpass'; b.tone.frequency.value = 4000; b.tone.Q.value = 0.5;   // takes the sharp edge off highs
+    // final limiter: lets the mix be loud without ever distorting
+    b.lim = actx.createDynamicsCompressor();
+    b.lim.threshold.value = -16; b.lim.knee.value = 0; b.lim.ratio.value = 20;   // hard cap ≈ 0.16: always quiet
+    b.lim.attack.value = 0; b.lim.release.value = 0.15;
     b.in = actx.createGain();
     b.dry = actx.createGain(); b.dry.gain.value = 0.75;
     b.wet = actx.createGain(); b.wet.gain.value = 0.6;
     b.verb = actx.createConvolver(); b.verb.buffer = irBuf;
     b.in.connect(b.dry); b.in.connect(b.verb); b.verb.connect(b.wet);
-    b.dry.connect(b.comp); b.wet.connect(b.comp); b.comp.connect(b.out); b.out.connect(actx.destination);
+    b.dry.connect(b.comp); b.wet.connect(b.comp); b.comp.connect(b.tone); b.tone.connect(b.out); b.out.connect(b.lim); b.lim.connect(actx.destination);
+    b.meter = actx.createAnalyser(); b.meter.fftSize = 1024; b.lim.connect(b.meter);   // level meter for __lxAudio()
+    // the cinematic cues get their own concert-hall reverb
+    b.cine = actx.createGain(); b.cine.gain.value = 9;   // ceremony cues: soft and calm, still clearly audible
+    b.cineDry = actx.createGain(); b.cineDry.gain.value = 0.85;
+    b.hall = actx.createConvolver(); b.hall.buffer = hallBuf;
+    b.hallWet = actx.createGain(); b.hallWet.gain.value = 0.55;
+    b.cine.connect(b.cineDry); b.cineDry.connect(b.comp);
+    b.cine.connect(b.hall); b.hall.connect(b.hallWet); b.hallWet.connect(b.comp);
     bus = b;
   }
   function closeBus() {
@@ -115,7 +146,7 @@
     b.out.gain.cancelScheduledValues(now);
     b.out.gain.setValueAtTime(b.out.gain.value, now);
     b.out.gain.linearRampToValueAtTime(0, now + 0.3);
-    setTimeout(function () { try { b.out.disconnect(); } catch (e) {} }, 500);
+    setTimeout(function () { try { b.out.disconnect(); b.lim.disconnect(); b.tone.disconnect(); } catch (e) {} }, 500);
     bus = null; voices = 0;
   }
 
@@ -156,21 +187,21 @@
   function sndBurst(x, size) {
     if (!audioReady() || !voice(3)) return;
     var t = actx.currentTime + 0.005, mix = actx.createGain();
-    mix.gain.value = size;
+    mix.gain.value = size * 0.4;   // softened: a gentle pop, not a bang
     sendTo(mix, x);
 
     // 1) the crack: very short, bright transient
-    var c = noise(t, 0.03), chp = filter('highpass', 1800), ce = env(t, 0.9, 0.0008, 0.035);
+    var c = noise(t, 0.03), chp = filter('highpass', 1800), ce = env(t, 0.2, 0.003, 0.035);
     c.connect(chp); chp.connect(ce); ce.connect(mix);
 
     // 2) the thump you feel: low-passed noise falling in pitch
-    var b = noise(t, 0.9), blp = filter('lowpass', 220, 0.9), be = env(t, 1.4, 0.004, 0.55);
+    var b = noise(t, 0.9), blp = filter('lowpass', 220, 0.9), be = env(t, 0.45, 0.008, 0.5);
     blp.frequency.setValueAtTime(240, t);
     blp.frequency.exponentialRampToValueAtTime(55, t + 0.5);
     b.connect(blp); blp.connect(be); be.connect(mix);
 
     // 3) the blast body: mid band that rolls off quickly
-    var m = noise(t, 1.2), mbp = filter('bandpass', 900, 0.7), me = env(t, 0.5, 0.003, 0.32);
+    var m = noise(t, 1.2), mbp = filter('bandpass', 900, 0.7), me = env(t, 0.3, 0.006, 0.3);
     mbp.frequency.setValueAtTime(1300, t);
     mbp.frequency.exponentialRampToValueAtTime(380, t + 0.35);
     m.connect(mbp); mbp.connect(me); me.connect(mix);
@@ -181,7 +212,7 @@
     if (!audioReady() || !voice(delay + dur + 0.2)) return;
     var t0 = actx.currentTime + delay, n = 70 + (Math.random() * 50 | 0);
     var bp = filter('highpass', 1400), g = actx.createGain();
-    g.gain.value = 0.32;
+    g.gain.value = 0.06;
     bp.connect(g); sendTo(g, x);
     for (var i = 0; i < n; i++) {
       var t = t0 + Math.pow(Math.random(), 1.3) * dur;
@@ -196,7 +227,7 @@
     var t = actx.currentTime + 0.15, s = noise(t, dur + 0.2);
     var hp = filter('highpass', 5200), g = actx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.05, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.03, t + 0.25);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(hp); hp.connect(g); sendTo(g, x);
   }
@@ -205,7 +236,7 @@
   function sndLift(x, flight) {
     if (!audioReady() || !voice(flight + 0.2)) return;
     var t = actx.currentTime + 0.003;
-    var th = noise(t, 0.25), lp = filter('lowpass', 160, 0.8), te = env(t, 0.5, 0.003, 0.16);
+    var th = noise(t, 0.25), lp = filter('lowpass', 160, 0.8), te = env(t, 0.2, 0.006, 0.16);
     th.connect(lp); lp.connect(te); sendTo(te, x);
     var h = noise(t, flight), bp = filter('bandpass', 1800, 1.4), he = actx.createGain();
     bp.frequency.setValueAtTime(1200, t);
@@ -220,8 +251,134 @@
   function sndPop() {
     if (!audioReady() || !voice(0.4)) return;
     var t = actx.currentTime, n = noise(t, 0.3);
-    var bp = filter('bandpass', 1100, 0.9), e = env(t, 0.28, 0.002, 0.12);
+    var bp = filter('bandpass', 1100, 0.9), e = env(t, 0.12, 0.004, 0.12);
     n.connect(bp); bp.connect(e); e.connect(bus.in);
+  }
+
+  /* =========================================================
+     Soft soundtrack for the portal ceremony — calm and simple, no boom
+     Five cues, fired on the ceremony clock by celebration.js:
+       boot  — a soft breath and a few quiet digital blips as the portal forms
+       scan  — a light airy sweep while the scan line reveals the logo
+       lock  — a two-note bell chime: the logo is locked in
+       rise  — a warm, quiet chord swelling slowly, with a calm music-box line
+       hit   — a soft bloom of a bright chord and a few sparkles as the phone comes out
+     ========================================================= */
+  var hallBuf = null;
+
+  // smooth hall reverb: short pre-delay, dense tail that darkens as it decays
+  function makeHall() {
+    var sr = actx.sampleRate, len = Math.floor(sr * 3.6), pre = Math.floor(sr * 0.022);
+    var buf = actx.createBuffer(2, len, sr);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch), lp = 0;
+      for (var i = pre; i < len; i++) {
+        var t = (i - pre) / sr;
+        var n = (Math.random() * 2 - 1) * Math.exp(-t / 0.85) * (t < 0.03 ? t / 0.03 : 1);
+        var k = 0.4 * Math.exp(-t / 1.1) + 0.04;
+        lp += k * (n - lp);
+        d[i] = lp * 0.6;
+      }
+    }
+    return buf;
+  }
+
+  function cineIn() { return bus.cine || bus.in; }
+  // route a node to the cinematic bus, optionally panned
+  function toCine(node, pan) {
+    if (pan && actx.createStereoPanner) {
+      var p = actx.createStereoPanner(); p.pan.value = pan;
+      node.connect(p); p.connect(cineIn());
+    } else node.connect(cineIn());
+  }
+  function osc(type, f, t0, t1) {
+    var o = actx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t0);
+    o.start(t0); o.stop(t1);
+    return o;
+  }
+  // looping noise, for sounds longer than a slice of the noise buffer
+  function noiseLoop(t0, t1) {
+    var src = actx.createBufferSource();
+    src.buffer = noiseBuf; src.loop = true;
+    src.start(t0, Math.random() * 2); src.stop(t1);
+    return src;
+  }
+  function ramp(param, pts) {   // pts: [[time, value], ...] exponential between them
+    param.setValueAtTime(pts[0][1], pts[0][0]);
+    for (var i = 1; i < pts.length; i++) param.exponentialRampToValueAtTime(pts[i][1], pts[i][0]);
+  }
+  // a short sine ping (blips, sparkles, ticks)
+  function ping(t, f, peak, decay, pan) {
+    var o = osc('sine', f, t, t + decay + 0.05), e = env(t, peak, 0.002, decay);
+    o.connect(e); toCine(e, pan);
+  }
+
+  // a soft sine note with a slow, smooth envelope (pads and chimes)
+  function softNote(t, f, peak, attack, hold, release, pan) {
+    var o = osc('sine', f, t, t + attack + hold + release + 0.1), g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.setValueAtTime(peak, t + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + release);
+    o.connect(g); toCine(g, pan);
+  }
+  // a gentle airy breath of filtered noise
+  function air(t, dur, f0, f1, peak) {
+    var n = noiseLoop(t, t + dur + 0.1), bp = filter('bandpass', f0, 0.8), g = actx.createGain();
+    ramp(bp.frequency, [[t, f0], [t + dur, f1]]);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + dur * 0.5);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    n.connect(bp); bp.connect(g); toCine(g);
+  }
+
+  // portal forms: a soft breath and a few quiet digital blips
+  function sndBoot() {
+    var t = actx.currentTime + 0.02, r = Math.random, notes = [1318.5, 1568, 1760, 1975.5, 2349.3];
+    air(t, 1.1, 400, 1400, 0.05);
+    for (var i = 0; i < 7; i++) softNote(t + 0.15 + i * 0.12 + r() * 0.05, notes[(r() * notes.length) | 0], 0.018, 0.005, 0, 0.18, r() * 1.2 - 0.6);
+  }
+
+  // logo scan: a light airy sweep
+  function sndScan(dur) {
+    air(actx.currentTime + 0.01, dur, 700, 2600, 0.04);
+  }
+
+  // logo locked in: a two-note bell chime
+  function sndLock() {
+    var t = actx.currentTime + 0.01;
+    softNote(t, 987.77, 0.06, 0.005, 0, 1.4, -0.15);          // B5
+    softNote(t + 0.1, 1318.51, 0.06, 0.005, 0, 1.6, 0.15);    // E6
+    softNote(t + 0.1, 2637.02, 0.012, 0.005, 0, 0.6, 0.15);   // a little sparkle on top
+  }
+
+  // portal opens: a warm, quiet chord that swells slowly, with a calm music-box line
+  function sndRise(dur) {
+    var t = actx.currentTime + 0.02, pad = [293.66, 369.99, 440, 587.33];   // D major
+    pad.forEach(function (f, i) { softNote(t, f, 0.03, dur * 0.8, dur * 0.2, 1.6, (i - 1.5) * 0.2); });
+    var line = [587.33, 739.99, 880, 1174.66, 880, 739.99];
+    for (var i = 0; i * 0.32 < dur - 0.1; i++) softNote(t + i * 0.32, line[i % line.length], 0.022, 0.01, 0, 0.7, i % 2 ? 0.25 : -0.25);
+  }
+
+  // phone comes out: a soft bloom of a bright chord and a few sparkles (no boom)
+  function sndHit() {
+    var t = actx.currentTime + 0.01, r = Math.random;
+    air(t, 0.9, 2400, 700, 0.05);
+    [587.33, 739.99, 880, 1174.66].forEach(function (f, i) { softNote(t + i * 0.05, f, 0.035, 0.06, 0.3, 2.4, (i - 1.5) * 0.2); });
+    for (var i = 0; i < 10; i++) softNote(t + 0.1 + r() * 1.2, 1760 + r() * 1800, 0.012, 0.004, 0, 0.3, r() * 1.4 - 0.7);
+  }
+
+  var CUE_FN = { boot: sndBoot, scan: sndScan, lock: sndLock, rise: sndRise, hit: sndHit };
+
+  function cue(name, dur) {
+    var fn = CUE_FN[name];
+    if (!actx || !fn) return;
+    function go() {
+      if (!bus) openBus();
+      if (audioReady()) fn(dur || 1);
+    }
+    if (actx.state === 'running') go();
+    else actx.resume().then(go, function () {});
   }
 
   /* =========================================================
@@ -384,11 +541,13 @@
   }
 
   function start() {
+    var keep = bus; bus = null;   // the bus the soundtrack opened (the hit still ringing) carries on
     stop();
+    bus = keep;
     active = true;
     resize();
     unlock();
-    openBus();
+    if (!bus) openBus();
     last = 0;
     celebrate();
     raf = requestAnimationFrame(loop);
@@ -412,5 +571,21 @@
     if (document.hidden) actx.suspend(); else actx.resume();
   });
 
-  window.LxFireworks = { unlock: unlock, start: start, stop: stop };
+  // Sound check from the browser console, during or after a launch: __lxAudio()
+  var peakMax = 0, meterBuf = null;
+  function peakNow() {
+    if (!bus || !bus.meter) return 0;
+    meterBuf = meterBuf || new Float32Array(1024);
+    bus.meter.getFloatTimeDomainData(meterBuf);
+    var p = 0; for (var i = 0; i < meterBuf.length; i++) p = Math.max(p, Math.abs(meterBuf[i]));
+    peakMax = Math.max(peakMax, p);
+    return p;
+  }
+  setInterval(function () { if (bus) peakNow(); }, 100);
+  window.__lxAudio = function () {
+    return { supported: !!AC, created: !!actx, state: actx ? actx.state : 'none', sampleRate: actx ? actx.sampleRate : 0,
+             playing: !!bus, peakNow: +peakNow().toFixed(3), peakMaxThisRun: +peakMax.toFixed(3) };
+  };
+
+  window.LxFireworks = { unlock: unlock, start: start, stop: stop, cue: cue };
 })();
