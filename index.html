@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/launch.css">
+  <link rel="stylesheet" href="css/launch.css?v=20261217c">
 </head>
 <body>
 
@@ -164,13 +164,13 @@
     <span class="lx-spot"></span>
   </div>
 
-  <!-- Portal ceremony: a digital portal with the DNCRP logo forms and slowly opens, drawn on one HiDPI canvas by js/celebration.js -->
-  <!-- Fireworks behind the ceremony and showcase; confetti in front. Drawn by js/fireworks.js once the phone comes out of the portal -->
+  <!-- Ceremony: a holographic gateway reveals the DNCRP logo, then its iris opens onto a tunnel of light. Drawn on one HiDPI canvas by js/celebration.js -->
+  <!-- Fireworks behind the ceremony and showcase; confetti in front. Drawn by js/fireworks.js at the moment the phone reaches the foreground -->
   <canvas class="lx-sky" id="lxSky" aria-hidden="true"></canvas>
   <canvas class="lx-stage" id="lxStage" aria-hidden="true"></canvas>
   <canvas class="lx-confetti" id="lxConfetti" aria-hidden="true"></canvas>
 
-  <!-- App showcase: phone approaches the viewer, then settles beside the introduction -->
+  <!-- App showcase: the phone comes out of the gateway (moved by js/celebration.js), then settles beside the introduction -->
   <div class="lx-show">
     <div class="show-grid">
       <div class="phone-slot" aria-hidden="true">
@@ -254,6 +254,7 @@
               </div>
             </div>
           </div>
+          <span class="phone-light"></span>
         </div>
       </div>
 
@@ -321,7 +322,7 @@
 <script src="js/config.js?v=20261217"></script>
 <script src="js/main.js?v=20261217" defer></script>
 <script src="js/phone.js?v=20261217" defer></script>
-<script src="js/fireworks.js?v=20261217" defer></script>
-<script src="js/celebration.js?v=20261217" defer></script>
+<script src="js/fireworks.js?v=20261217c" defer></script>
+<script src="js/celebration.js?v=20261217c" defer></script>
 </body>
 </html>

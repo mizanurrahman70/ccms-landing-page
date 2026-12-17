@@ -1,25 +1,24 @@
 /* =========================================================
    Launch experience — starts ONLY on button click.
 
-   The ceremony is DNCRP opening a digital portal: light draws a round
-   portal at the centre of the screen, the DNCRP logo appears inside it,
-   the portal slowly parts, and the CCMS app phone comes out of it. It is
-   drawn on one canvas at device resolution and runs on a single clock
-   (fixed 1/120 s steps, seeded randomness), so every frame is reproducible.
+   A holographic gateway of machined gold and emerald glass assembles at the
+   centre of a dark stage, a scanning beam reveals the DNCRP logo on it, its
+   iris of panels turns and parts over a tunnel of golden light, and the CCMS
+   phone comes out of that light toward the viewer.
 
-   Timeline (seconds after the overlay opens):
-     0.00  green and gold light streams in and draws the portal ring; a digital
-           tick ring and segment ring spin up around a circuit-patterned disc
-     0.55  a scan line reveals the DNCRP logo at the centre; a halo pulses at 1.30
-     1.30  the rings speed up and the glow brightens
-     1.80  OPEN (.is-cut): the centre disc splits and the halves slide apart slowly,
-           revealing a tunnel of light; a soft chord starts swelling
-     3.20  showcase (.is-showcase): the phone starts small inside the opening
-     3.45  EMERGE: the phone breaks out — soft chord bloom, flash, shockwave,
-           sparks from the rim, and the fireworks + their sound start
-     3.70  the portal dims away behind the settling phone
-     5.70  present  (.is-present):  app introduction + feature list beside the phone
-   (.is-cut keeps its name from the earlier ceremonies: it now means "the portal has started to open")
+   Canvas, phone and sound cues all run on ONE clock (fixed 1/120 s steps,
+   seeded randomness), so the impact can't drift from the picture and any
+   frame can be reproduced with ?preview=launch&t=…
+
+   Timeline (seconds after the overlay opens; every value lives in T below):
+     0.00  near-black stage: drifting gold dust, soft volumetric light
+     0.15  gold and emerald light gathers; the rings turn in 3D and lock by 1.5
+     1.50  a horizontal beam reveals the DNCRP logo
+     2.50  OPEN (.is-cut): the iris panels rotate apart over the light tunnel
+     2.80  SHOW (.is-showcase): the phone is visible, small and deep in the light
+     3.20  EMERGE: it reaches the foreground — soft bloom of sound, golden flash, fireworks
+     4.15  the phone glides to its slot while the gateway dims away
+     5.70  PRESENT (.is-present): the introduction appears beside the phone
    ========================================================= */
 (function () {
   var btn = document.getElementById('launchBtn');
@@ -31,35 +30,41 @@
   var closeBtn = document.getElementById('closeOverlay');
   var logoEl = document.getElementById('lxLogo');
   var slot = overlay.querySelector('.phone-slot');
+  var rig = overlay.querySelector('.phone-rig');
+  var rigLight = overlay.querySelector('.phone-light');
   var shots = Array.prototype.slice.call(overlay.querySelectorAll('.pm-slide'));
   var phScreen = overlay.querySelector('.pm-screen');
   var feats = Array.prototype.slice.call(overlay.querySelectorAll('.show-features li'));
   var ctx = stage.getContext('2d');
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function isReduced() { return !!(motionQuery && motionQuery.matches); }
 
   var SHOT_MS = 3400;
   var STAGES = ['is-ceremony', 'is-cut', 'is-showcase', 'is-present'];
   overlay.style.setProperty('--shot-ms', SHOT_MS + 'ms');
 
-  /* Choreography, in seconds */
+  /* Choreography, in seconds. All timing is here. */
   var T = {
-    FORM1: 0.9,                    // light has drawn the portal ring
-    LOGO0: 0.55, LOGO1: 1.3,       // scan line reveals the DNCRP logo
-    CHARGE0: 1.3,                  // rings spin up, glow brightens
-    OPEN0: 1.8, OPEN1: 3.2,        // the centre parts slowly (.is-cut)
-    SHOW: 3.2,                     // the phone starts coming out (.is-showcase)
-    EMERGE: 3.45,                  // the phone breaks out: hit + flash + fireworks
-    FADE0: 3.7, FADE1: 5.3,        // the portal dims away behind the settling phone
-    PRESENT: 5.7,
-    END: 5.4                       // drawing stops (the portal has faded by then)
+    GATHER0: 0.15, GATHER1: 1.4,   // light particles converge on the rings
+    RING0: 0.3, RING1: 1.5,        // the rings appear, turn in 3D and lock into one plane
+    IRIS0: 0.75, IRIS1: 1.5,       // the central panels close, completing the gateway
+    LOGO0: 1.5, LOGO1: 2.15,       // scanning beam reveals the DNCRP logo
+    OPEN0: 2.5, OPEN1: 3.25,       // the panels rotate apart (.is-cut)
+    LOGO_OUT0: 2.56, LOGO_OUT1: 2.92, // the logo recedes into the light
+    SHOW: 2.8,                     // the phone is visible deep inside (.is-showcase)
+    EMERGE: 3.2,                   // it reaches the foreground: impact + flash + fireworks
+    GLIDE0: 4.15, GLIDE1: 5.6,     // it glides from the centre to its slot
+    FADE0: 3.75, FADE1: 5.0,       // the gateway dims away behind it
+    DUST0: 4.6,                    // the dust starts to thin out (gone by END)
+    PRESENT: 5.7,                  // introduction content (.is-present)
+    END: 5.9                       // drawing stops
   };
   var STEP = 1 / 120;
   var fw = window.LxFireworks || null;
   var live = false;   // false while rendering a frozen preview frame
 
   var SANS = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
-  // palette (matches the site): gold, pale gold, mint, forest
-  var GOLD = '227,200,135', PALE = '255,244,214', MINT = '127,224,168', LEAF = '42,147,97';
+  var GOLD = '227,190,112', PALE = '255,243,214', MINT = '112,206,154';
 
   /* ---------- App logo (CCMS) — falls back to the DNCRP logo ---------- */
   if (logoEl) {
@@ -69,15 +74,17 @@
   }
 
   /* ---------- helpers ---------- */
+  var TAU = Math.PI * 2;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
   function lerp(a, b, k) { return a + (b - a) * k; }
+  function frac(x) { return x - Math.floor(x); }
   function easeOutCubic(k) { return 1 - Math.pow(1 - k, 3); }
   function easeOutQuint(k) { return 1 - Math.pow(1 - k, 5); }
   function easeInOut(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
-  function easeInCubic(k) { return k * k * k; }
   function sineInOut(k) { return 0.5 - 0.5 * Math.cos(Math.PI * k); }
-  var TAU = Math.PI * 2;
+  function rgba(rgb, a) { return 'rgba(' + rgb + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+  function mix(a, b, k) { return Math.round(lerp(a[0], b[0], k)) + ',' + Math.round(lerp(a[1], b[1], k)) + ',' + Math.round(lerp(a[2], b[2], k)); }
 
   // seeded random so every run (and every preview frame) is identical
   function makeRng(s) {
@@ -88,782 +95,682 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
-  var rnd = makeRng(1);
-  function rand(a, b) { return a + rnd() * (b - a); }
 
-  function rrect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  function makeCanvas(w, h) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h || w));
+    return c;
   }
-  function star(c, x, y, r, rot) {
-    c.beginPath();
-    for (var i = 0; i < 10; i++) {
-      var a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r;
-      c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-    }
-    c.closePath(); c.fill();
-  }
-  // a line of text, shrunk to fit maxW
-  function fitText(c, s, x, y, weight, size, family, color, maxW) {
-    c.font = weight + ' ' + size + 'px ' + family;
-    var m = c.measureText(s).width;
-    if (m > maxW) c.font = weight + ' ' + (size * maxW / m) + 'px ' + family;
-    c.fillStyle = color; c.fillText(s, x, y);
-  }
-
-  function frac(x) { return x - Math.floor(x); }
-  function rgba(rgb, a) { return 'rgba(' + rgb + ',' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')'; }
-
-  /* ---------- Layout ---------- */
-  var W = 0, H = 0, DPR = 1, G = null;
-
-  function layout() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = overlay.clientWidth; H = overlay.clientHeight;
-    stage.width = Math.round(W * DPR); stage.height = Math.round(H * DPR);
-    // portal radius from the short side, so the ring (and its 12% widening while
-    // it opens) stays on screen down to 360 px wide
-    var R = clamp(Math.min(W, H) * 0.3, 80, 250);
-    G = {
-      R: R, S: R / 150,
-      C: { x: W / 2, y: H / 2 },   // screen centre: the phone comes out from here (measurePhone uses the same point)
-      D: R * 0.78,                 // inner disc: carries the logo and splits open
-      L: R * 0.5                   // logo disc
-    };
-    G.P = G.C;                     // where the emergence flash and sparks come from
-    G.hz = G.C.y + R * 0.55;       // horizon of the grid floor
-    buildNetwork();
-    buildArt();
+  // draw a square sprite centred on x,y
+  function spr(c, img, x, y, half, alpha) {
+    if (alpha <= 0.003) return;
+    c.globalAlpha = Math.min(1, alpha);
+    c.drawImage(img, x - half, y - half, half * 2, half * 2);
+    c.globalAlpha = 1;
   }
 
   /* =========================================================
-     Artwork rendered once per layout to offscreen canvases
+     Light sprites — size-independent, built once on first use
      ========================================================= */
-  var patCv = document.createElement('canvas');   // the inner disc: dark glass, hex grid, circuit traces
-  var tickCv = document.createElement('canvas');  // the tick ring
-  var logoCv = document.createElement('canvas');  // the DNCRP logo on a white disc with a gold rim
-  var hexLitCv = document.createElement('canvas'); // the hex grid lit up, for the light waves
-  var scanCv = document.createElement('canvas');  // hologram scan lines over the logo
-  var logoImg = new Image(), logoOk = false;
-  logoImg.onload = function () { logoOk = true; refreshArt(); };
-  logoImg.src = 'assets/logo.png';   // DNCRP logo (if it fails, a drawn emblem takes its place)
+  var FX = {};
 
-  // web fonts may arrive after the first layout: redraw the artwork with them
-  if (document.fonts && document.fonts.load) {
-    document.fonts.load('700 20px "Hind Siliguri"').then(refreshArt, function () {});
+  function glowSprite(size, rgb, power) {   // smooth falloff, no visible edge
+    var cv = makeCanvas(size), c = cv.getContext('2d'), h = size / 2, g = c.createRadialGradient(h, h, 0, h, h, h);
+    for (var i = 0; i <= 12; i++) g.addColorStop(i / 12, rgba(rgb, Math.pow(1 - i / 12, power)));
+    c.fillStyle = g; c.fillRect(0, 0, size, size);
+    return cv;
   }
 
+  // natural light shafts: smooth periodic noise around the circle
+  function shaftSprite(size, seed, kMin, kMax, sharp, rgb, falloff) {
+    var N = 2048, tab = new Float32Array(N), r = makeRng(seed), i, j, lo = 1e9, hi = -1e9;
+    for (j = 0; j < 26; j++) {
+      var k = Math.round(lerp(kMin, kMax, j / 25)), ph = r() * TAU, w = 0.4 + r();
+      for (i = 0; i < N; i++) tab[i] += w * Math.cos(k * i / N * TAU + ph);
+    }
+    for (i = 0; i < N; i++) { lo = Math.min(lo, tab[i]); hi = Math.max(hi, tab[i]); }
+    for (i = 0; i < N; i++) tab[i] = Math.pow((tab[i] - lo) / (hi - lo), sharp);
+    var cv = makeCanvas(size), c = cv.getContext('2d'), im = c.createImageData(size, size), d = im.data, h = size / 2, col = rgb.split(',');
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      var dx = x + 0.5 - h, dy = y + 0.5 - h, rr = Math.sqrt(dx * dx + dy * dy) / h;
+      if (rr >= 1) continue;
+      var f = (Math.atan2(dy, dx) / TAU + 1) % 1 * N, a0 = f | 0, v = lerp(tab[a0 % N], tab[(a0 + 1) % N], f - a0), o = (y * size + x) * 4;
+      d[o] = +col[0]; d[o + 1] = +col[1]; d[o + 2] = +col[2];
+      d[o + 3] = 255 * v * falloff(rr) + r() * 0.9;   // a little dither keeps dark gradients from banding
+    }
+    c.putImageData(im, 0, 0);
+    return cv;
+  }
+
+  // returns the sprites that still have to be made, one job each
+  function fxJobs() {
+    var jobs = [];
+    function need(name, make) { if (!FX[name]) jobs.push(function () { if (!FX[name]) FX[name] = make(); }); }
+    need('glows', function () {
+      FX.gold = glowSprite(256, '240,196,110', 2.6);
+      FX.pale = glowSprite(256, '255,246,222', 2.6);
+      FX.mint = glowSprite(256, '58,160,108', 2.6);
+      FX.dot = glowSprite(48, '255,232,176', 2.2);
+      FX.dotMint = glowSprite(48, '130,222,170', 2.2);
+      return true;
+    });
+    need('bokeh', function () {   // an out-of-focus mote: a soft flat disc
+      var cv = makeCanvas(96), c = cv.getContext('2d'), g = c.createRadialGradient(48, 48, 0, 48, 48, 48);
+      g.addColorStop(0, rgba(GOLD, 0.5)); g.addColorStop(0.7, rgba(GOLD, 0.6)); g.addColorStop(0.86, rgba(GOLD, 0.3)); g.addColorStop(1, rgba(GOLD, 0));
+      c.fillStyle = g; c.fillRect(0, 0, 96, 96);
+      return cv;
+    });
+    need('shaftA', function () { return shaftSprite(512, 3, 3, 34, 3.2, '250,218,150', function (r) { return Math.pow(1 - r, 1.7); }); });
+    need('shaftB', function () { return shaftSprite(512, 9, 4, 46, 3.6, '255,240,206', function (r) { return Math.pow(1 - r, 2.1); }); });
+    need('fibre', function () { return shaftSprite(512, 21, 14, 190, 4.2, '255,222,150', function (r) { return Math.pow(Math.sin(Math.PI * Math.pow(r, 0.75)), 1.6); }); });
+    need('grain', function () {   // fine static grain behind everything, so the near-black gradients stay smooth on projectors
+      var gr = makeCanvas(128), gc = gr.getContext('2d'), im = gc.createImageData(128, 128), rr = makeRng(5);
+      for (var i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = rr() * 255; im.data[i + 3] = 255; }
+      gc.putImageData(im, 0, 0);
+      overlay.style.setProperty('--lx-grain', 'url(' + gr.toDataURL() + ')');
+      return true;
+    });
+    return jobs;
+  }
+
+  /* =========================================================
+     Machined gold — lit per pixel, so the rings read as metal.
+     The ring spans radii r0–r1 (1 = sprite radius); `ch` is its chamfer width.
+     Returns the lit ring, its specular highlight on its own (turning that
+     sprite makes the light travel round the metal) and a dark copy for the
+     ring's side wall when it is seen at an angle.
+     ========================================================= */
+  var EDGE = 0.985;   // ring radius inside its sprite, leaves room for antialiasing
+  var RAMP = [[0, 24, 15, 5], [0.22, 84, 56, 20], [0.45, 158, 116, 48], [0.68, 218, 176, 92], [0.86, 248, 222, 156], [1, 255, 249, 228]];
+  var RAMP_LUT = (function () {
+    var lut = new Uint8Array(257 * 3), i, n = 1;
+    for (i = 0; i <= 256; i++) {
+      while (i / 256 > RAMP[n][0]) n++;
+      var a = RAMP[n - 1], b = RAMP[n], k = (i / 256 - a[0]) / (b[0] - a[0]);
+      for (var c = 0; c < 3; c++) lut[i * 3 + c] = Math.round(lerp(a[c + 1], b[c + 1], k));
+    }
+    return lut;
+  })();
+  function metal(px, r0, r1, ch) {
+    px = Math.round(px);
+    var base = makeCanvas(px), spec = makeCanvas(px), side = makeCanvas(px);
+    var bc = base.getContext('2d'), sc = spec.getContext('2d'), im = bc.createImageData(px, px), sm = sc.createImageData(px, px);
+    var d = im.data, e = sm.data, h = px / 2, R = h * EDGE, outer = R * r1 + 1, inner = R * r0 - 1, r = makeRng(41), groove = new Float32Array(Math.ceil(h) + 2), x, y, i;
+    for (i = 0; i < groove.length; i++) groove[i] = r() - 0.5;   // concentric brushing
+    for (y = 0; y < px; y++) {
+      var dy = y + 0.5 - h, ext = outer * outer - dy * dy;
+      if (ext <= 0) continue;
+      var xo = Math.sqrt(ext), hole = inner * inner - dy * dy, xi = hole > 0 ? Math.sqrt(hole) : 0;   // only visit pixels on the ring
+      var x0 = Math.max(0, Math.floor(h - xo)), x1 = Math.min(px - 1, Math.ceil(h + xo)), skip0 = Math.ceil(h - xi), skip1 = Math.floor(h + xi) - 1;
+      for (x = x0; x <= x1; x++) {
+        if (xi && x === skip0 && skip1 > skip0) x = skip1;
+        var dx = x + 0.5 - h, dist = Math.sqrt(dx * dx + dy * dy), rr = dist / R;
+        var cover = clamp(Math.min(rr - r0, r1 - rr) * R + 0.5, 0, 1);
+        if (cover <= 0) continue;
+        var u = clamp((rr - r0) / (r1 - r0), 0, 1), cx = dx / dist, cy = dy / dist, v, o = (y * px + x) * 4, edge = u < ch || u > 1 - ch;
+        if (edge) {            // polished chamfers catch the key light (upper left) and a soft fill
+          var s = u < ch ? -0.72 : 0.72, nz = 0.694, f = Math.max(0, 0.62 * cx * s + 0.5 * cy * s + 0.6 * nz);
+          v = 0.1 + 1.05 * Math.pow(Math.max(0, -0.5 * cx * s - 0.66 * cy * s + 0.56 * nz), 2.4) + 0.4 * f * f * f * f;
+        } else {               // brushed face: anisotropic highlights fan out from the centre
+          var c1 = Math.abs(cx * 0.62 + cy * 0.785), c2 = Math.abs(cx * 0.94 - cy * 0.34);
+          v = 0.17 + 0.2 * c1 * c1 + 0.48 * Math.pow(c1, 16) + 0.22 * Math.pow(c2, 34);
+          v *= 1 + groove[dist | 0] * 0.16 + (u - 0.5) * 0.12;
+        }
+        var li = (clamp(v, 0, 1) * 256 | 0) * 3, a = 255 * cover;
+        d[o] = RAMP_LUT[li]; d[o + 1] = RAMP_LUT[li + 1]; d[o + 2] = RAMP_LUT[li + 2]; d[o + 3] = a;
+        var sp = cx > 0 ? Math.pow(cx, 70) : 0.55 * Math.pow(-cx, 40);
+        if (sp > 0.004) { e[o] = 255; e[o + 1] = 240; e[o + 2] = 200; e[o + 3] = a * sp * (edge ? 1 : 0.62); }
+      }
+    }
+    bc.putImageData(im, 0, 0); sc.putImageData(sm, 0, 0);
+    var dc = side.getContext('2d');
+    dc.drawImage(base, 0, 0); dc.globalCompositeOperation = 'source-atop'; dc.fillStyle = 'rgba(22,13,3,.7)'; dc.fillRect(0, 0, px, px);
+    return { base: base, spec: spec, side: side };
+  }
+
+  /* ---------- Layout ---------- */
+  var W = 0, H = 0, DPR = 1, G = null, ART = null;
+  var gateCv = makeCanvas(1), gx = gateCv.getContext('2d');        // the gateway, composed on its own layer
+  var refCv = makeCanvas(1), rx = refCv.getContext('2d');          // its reflection in the floor
+  var bloomA = makeCanvas(1), bloomB = makeCanvas(1);              // reduced copies for the bloom
+  var PIXELS = 3.4e6;                                              // canvas budget: keeps 4K and phones smooth
+
+  function sizeUp(w, h) {
+    W = w; H = h;
+    DPR = Math.min(window.devicePixelRatio || 1, 2, Math.max(0.75, Math.sqrt(PIXELS / Math.max(1, W * H)))) * (quality ? 1 : 0.7);
+    var R = clamp(Math.min(W * 0.4, H * 0.315), 70, 360);
+    G = {
+      R: R, S: R / 250,
+      C: { x: W / 2, y: H / 2 },   // the phone comes out of this point (measurePhone uses it too)
+      D: R * 0.765,                // the opening
+      L: R * 0.5,                  // the logo
+      half: R * 1.2                // half-size of the gateway layer
+    };
+  }
+
+  // The lit artwork takes a few dozen milliseconds. It is built in small jobs, so it can be
+  // prepared while the landing page is idle; layout() finishes whatever is still missing.
+  // A resize reuses it unless the size really changed.
+  function artJobs() {
+    var px = clamp(Math.round(G.R * 2 * DPR), 320, 1200), jobs = fxJobs(), art;
+    if (ART && (!quality || Math.abs(ART.px / px - 1) <= 0.15)) art = ART; else art = { px: px };
+    function need(name, make) { if (!art[name]) jobs.push(function () { if (!art[name]) art[name] = make(); }); }
+    need('bezel', function () { return metal(px, 0.928, 1, 0.2); });
+    need('segs', function () { return metal(px * 0.86, 0.93, 0.998, 0.16); });
+    need('lip', function () { return metal(px * 0.8, 0.955, 0.998, 0.3); });
+    need('rim', function () { return metal(px * 0.58, 0.915, 0.998, 0.24); });
+    need('flat', function () { buildTicks(px); buildLogo(px); return true; });
+    ART = art;
+    return jobs;
+  }
+
+  function layout() {
+    sizeUp(overlay.clientWidth, overlay.clientHeight);
+    stage.width = Math.round(W * DPR); stage.height = Math.round(H * DPR);
+    gateCv.width = gateCv.height = Math.round(G.half * 2 * DPR);
+    refCv.width = Math.round(G.half * DPR); refCv.height = Math.round(G.R * 0.42 * DPR);
+    bloomA.width = bloomA.height = Math.max(1, gateCv.width >> 2);
+    bloomB.width = bloomB.height = Math.max(1, gateCv.width >> 3);
+    artJobs().forEach(function (job) { job(); });
+  }
+
+  function prewarm() {
+    if (isReduced() || !overlay.hidden) return;
+    sizeUp(window.innerWidth, window.innerHeight);
+    var jobs = artJobs(), idle = window.requestIdleCallback || function (f) { return setTimeout(f, 60); };
+    if (fw && fw.prepare) jobs.push(fw.prepare);
+    (function next() {
+      if (!overlay.hidden) return;   // already launched: layout() has done the rest
+      var job = jobs.shift();
+      if (job) idle(function () { job(); next(); });
+    })();
+  }
+
+  /* ---------- Vector artwork on sprites ---------- */
+  var tickCv = makeCanvas(1), logoCv = makeCanvas(1);
+  var logoImg = new Image(), logoOk = false;
+  logoImg.onload = function () { logoOk = true; refreshArt(); };
+  logoImg.src = 'assets/logo.png';
+
+  // web fonts may arrive after the first layout: redraw a frozen frame with them
+  if (document.fonts && document.fonts.load) document.fonts.load('600 20px "Hind Siliguri"').then(refreshArt, function () {});
+
   function refreshArt() {
-    if (!G) return;
-    buildArt();
+    if (!ART || !ART.flat) return;
+    buildLogo(ART.px);
     if (!running && simT > 0 && !overlay.hidden) render(simT);   // frozen preview frame
   }
 
-  function buildArt() { buildPattern(); buildHexLit(); buildTicks(); buildLogo(); buildRain(); }
-
-  function canvasFor(cv, half) {
-    cv.width = cv.height = Math.ceil(half * 2 * DPR);
-    var c = cv.getContext('2d');
-    c.setTransform(DPR, 0, 0, DPR, 0, 0);
-    c.clearRect(0, 0, half * 2, half * 2);
-    c.translate(half, half);
-    return c;
-  }
-
-  function buildPattern() {
-    var D = G.D, S = G.S, c = canvasFor(patCv, D), r = makeRng(11), i, j, k;
-    c.save();
-    c.beginPath(); c.arc(0, 0, D, 0, TAU); c.clip();
-    var g = c.createRadialGradient(0, 0, 0, 0, 0, D);
-    g.addColorStop(0, '#12492E'); g.addColorStop(0.65, '#0A2D1C'); g.addColorStop(1, '#051910');
-    c.fillStyle = g; c.fillRect(-D, -D, D * 2, D * 2);
-
-    // hex grid
-    c.strokeStyle = rgba(MINT, 0.11); c.lineWidth = Math.max(0.6, 0.8 * S);
-    hexGrid(c, D); c.stroke();
-
-    // circuit traces: runs at 45° steps that end in a pad
-    c.lineCap = 'round'; c.lineJoin = 'round';
-    for (i = 0; i < 16; i++) {
-      var ang = r() * TAU, rad = D * (0.55 + r() * 0.4);
-      var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad, dir = Math.round(r() * 8) * Math.PI / 4;
-      c.strokeStyle = rgba(GOLD, 0.16 + r() * 0.16); c.fillStyle = c.strokeStyle;
-      c.lineWidth = Math.max(0.7, 1.1 * S);
-      c.beginPath(); c.moveTo(px, py);
-      for (k = 0; k < 3; k++) {
-        var len = D * (0.08 + r() * 0.14);
-        px += Math.cos(dir) * len; py += Math.sin(dir) * len; c.lineTo(px, py);
-        dir += (r() < 0.5 ? -1 : 1) * Math.PI / 4;
-      }
-      c.stroke();
-      c.beginPath(); c.arc(px, py, 2.2 * S, 0, TAU); c.fill();
-    }
-
-    // glassy rim light
-    var rim = c.createRadialGradient(0, 0, D * 0.8, 0, 0, D);
-    rim.addColorStop(0, rgba(MINT, 0)); rim.addColorStop(1, rgba(MINT, 0.16));
-    c.fillStyle = rim; c.fillRect(-D, -D, D * 2, D * 2);
-    c.restore();
-    c.strokeStyle = rgba(GOLD, 0.85); c.lineWidth = Math.max(1, 1.6 * S);
-    c.beginPath(); c.arc(0, 0, D - c.lineWidth / 2, 0, TAU); c.stroke();
-  }
-
-  function hexGrid(c, D) {
-    var s = D / 7.5, hw = Math.sqrt(3) * s, i, j, k;
-    c.beginPath();
-    for (i = -9; i <= 9; i++) for (j = -9; j <= 9; j++) {
-      var x = j * hw + (i & 1 ? hw / 2 : 0), y = i * s * 1.5;
-      if (Math.sqrt(x * x + y * y) > D + s) continue;
-      for (k = 0; k <= 6; k++) {
-        var a = Math.PI / 6 + k * Math.PI / 3;
-        c[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * s, y + Math.sin(a) * s);
-      }
+  function buildTicks(px) {   // fine graduation marks, like an instrument dial
+    tickCv.width = tickCv.height = px;
+    var c = tickCv.getContext('2d'), h = px / 2;
+    c.translate(h, h);
+    for (var i = 0; i < 180; i++) {
+      var a = i * TAU / 180, big = i % 15 === 0, mid = i % 5 === 0, r0 = big ? 0.876 : mid ? 0.892 : 0.902;
+      c.strokeStyle = rgba(big ? PALE : GOLD, big ? 0.95 : mid ? 0.7 : 0.4);
+      c.lineWidth = h * (big ? 0.0065 : 0.003);
+      c.beginPath(); c.moveTo(Math.cos(a) * h * r0, Math.sin(a) * h * r0); c.lineTo(Math.cos(a) * h * 0.916, Math.sin(a) * h * 0.916); c.stroke();
     }
   }
 
-  function buildHexLit() {
-    var D = G.D, c = canvasFor(hexLitCv, D);
-    c.save();
-    c.beginPath(); c.arc(0, 0, D, 0, TAU); c.clip();
-    c.strokeStyle = rgba(MINT, 0.75); c.lineWidth = Math.max(0.8, 1.3 * G.S);
-    hexGrid(c, D); c.stroke();
-    c.restore();
-  }
-
-  function buildTicks() {
-    var R = G.R, S = G.S, c = canvasFor(tickCv, R);
-    c.lineCap = 'butt';
-    for (var i = 0; i < 120; i++) {
-      var a = i * TAU / 120, major = i % 10 === 0, r1 = R * (major ? 0.955 : 0.925);
-      c.strokeStyle = rgba(major ? PALE : GOLD, major ? 0.9 : 0.5);
-      c.lineWidth = Math.max(0.8, (major ? 2 : 1) * S);
-      c.beginPath(); c.moveTo(Math.cos(a) * R * 0.885, Math.sin(a) * R * 0.885); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
-    }
-    c.strokeStyle = rgba(GOLD, 0.35); c.lineWidth = Math.max(0.6, 0.8 * S);
-    c.beginPath(); c.arc(0, 0, R * 0.87, 0, TAU); c.stroke();
-  }
-
-  function buildLogo() {
-    var L = G.L, S = G.S, half = L * 1.08, c = canvasFor(logoCv, half);
-    c.save();
-    c.beginPath(); c.arc(0, 0, L, 0, TAU); c.clip();
-    c.fillStyle = '#FFFFFF'; c.fillRect(-L, -L, L * 2, L * 2);
+  // the original logo, unaltered and in proportion, on a white disc
+  function buildLogo(px) {
+    var s = Math.round(px * 0.5);
+    logoCv.width = logoCv.height = s;
+    var c = logoCv.getContext('2d'), h = s / 2;
+    c.translate(h, h);
+    c.beginPath(); c.arc(0, 0, h - 1, 0, TAU); c.clip();
+    c.fillStyle = '#fff'; c.fillRect(-h, -h, s, s);
     if (logoOk) {
-      var w = L * 1.86, h = w * logoImg.naturalHeight / logoImg.naturalWidth;
-      c.drawImage(logoImg, -w / 2, -h / 2, w, h);
-    } else drawEmblem(c, L);
-    c.restore();
-    // gold rim with a soft mint halo
-    var g = c.createLinearGradient(-L, -L, L, L);
-    g.addColorStop(0, '#F3E2B3'); g.addColorStop(0.45, '#C9A23A'); g.addColorStop(0.55, '#E8C877'); g.addColorStop(1, '#8F6E25');
-    c.strokeStyle = g; c.lineWidth = L * 0.06;
-    c.beginPath(); c.arc(0, 0, L * 1.0, 0, TAU); c.stroke();
-    c.strokeStyle = rgba(MINT, 0.45); c.lineWidth = Math.max(0.8, S);
-    c.beginPath(); c.arc(0, 0, L * 1.055, 0, TAU); c.stroke();
-
-    var sc = canvasFor(scanCv, half);   // dark hologram scan lines, clipped to the disc
-    sc.save();
-    sc.beginPath(); sc.arc(0, 0, L, 0, TAU); sc.clip();
-    sc.fillStyle = 'rgba(6,40,26,.38)';
-    for (var y = -L; y < L; y += 3.2 * S) sc.fillRect(-L, y, L * 2, Math.max(1, 1.3 * S));
-    sc.restore();
-  }
-
-  // stands in for the DNCRP logo if the image can't load
-  function drawEmblem(c, L) {
-    c.fillStyle = '#1C6B3F'; c.beginPath(); c.arc(0, 0, L * 0.78, 0, TAU); c.fill();
-    c.fillStyle = '#E8B931'; star(c, 0, -L * 0.14, L * 0.36, 0);
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    fitText(c, 'DNCRP', 0, L * 0.42, 700, L * 0.24, SANS, '#FBF7EC', L * 1.1);
+      var w = s * 0.9, ih = w * logoImg.naturalHeight / logoImg.naturalWidth;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(logoImg, -w / 2, -ih / 2, w, ih);
+    } else {   // only if the image can't load
+      c.fillStyle = '#1C6B3F'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '700 ' + s * 0.2 + 'px ' + SANS; c.fillText('DNCRP', 0, 0);
+    }
   }
 
   /* =========================================================
-     Choreography: everything is a pure function of time
+     The gateway. Everything below is a pure function of time.
      ========================================================= */
-  // light motes that stream in and settle on the rings (fixed seed: identical every run)
-  var MOTES = (function () {
-    var r = makeRng(31), out = [];
-    for (var i = 0; i < 160; i++) {
-      out.push({
-        a: r() * TAU, r0: 1.45 + r() * 1.15,
-        rt: r() < 0.7 ? 1 + (r() - 0.5) * 0.1 : 0.835 + (r() - 0.5) * 0.06,
-        d: r() * 0.45, dur: 0.45 + r() * 0.35, spin: 1.2 + r() * 1.4,
-        gold: r() < 0.68, w: 0.8 + r() * 1.4
+  function openAt(t) { return sineInOut(seg(t, T.OPEN0, T.OPEN1)); }
+
+  // a slow drift of the camera; parts at different depths shift against each other
+  function sway(t, z) {
+    return { x: z * G.R * 0.11 * Math.sin(t * 1.15 + 0.5), y: z * G.R * 0.07 * Math.sin(t * 0.9 + 1.9) };
+  }
+
+  // run `draw` in the plane of a ring tilted by `phi` about an in-plane axis
+  function tilted(c, axis, phi, z, t, draw) {
+    var o = sway(t, z);
+    c.save();
+    c.translate(o.x, o.y); c.rotate(axis); c.scale(1, Math.max(0.03, Math.abs(Math.cos(phi)))); c.rotate(-axis);
+    draw();
+    c.restore();
+  }
+  function lockK(t, lag) { return 1 - easeOutQuint(seg(t, T.RING0 + lag, T.RING1)); }
+
+  // one metal ring: side wall, lit face, travelling highlight
+  function metalRing(t, m, rad, a, axis, phi, z, turn, glow) {
+    if (a <= 0.003) return;
+    var half = rad / EDGE, depth = G.R * 0.075 * Math.sin(phi) + G.R * 0.012, n = Math.ceil(clamp(Math.abs(depth) / 3, 1, 6));
+    var nx = -Math.sin(axis), ny = Math.cos(axis);
+    for (var i = n; i > 0; i--) {
+      (function (k) {
+        gx.save(); gx.translate(nx * depth * k, ny * depth * k);
+        tilted(gx, axis, phi, z, t, function () { spr(gx, m.side, 0, 0, half, a); });
+        gx.restore();
+      })(i / n);
+    }
+    tilted(gx, axis, phi, z, t, function () {
+      spr(gx, m.base, 0, 0, half, a);
+      gx.globalCompositeOperation = 'lighter';
+      gx.rotate(turn); spr(gx, m.spec, 0, 0, half, a * glow);
+      gx.globalCompositeOperation = 'source-over';
+    });
+  }
+
+  // ---- iris: nine panels whose edges are arcs of equal circles, like a camera shutter ----
+  var BLADES = 9;
+  function drawIris(open, turn, a, warm) {
+    var D = G.D, S = G.S, N = BLADES, rho = D * 1.15, h = rho - D * open, i, cs = Math.cos(Math.PI / N);
+    var pr = -h * cs + Math.sqrt(Math.max(0, h * h * cs * cs - h * h + rho * rho));   // corner of the opening
+    if (pr >= D * 0.995 || a <= 0.003) return;
+    var beta = Math.acos(clamp((D * D + h * h - rho * rho) / (2 * D * h), -1, 1));
+    gx.save(); gx.globalAlpha = a; gx.lineJoin = 'round';
+    for (i = 0; i < N; i++) {
+      var f0 = turn + i * TAU / N, f1 = f0 + TAU / N, mid = f0 + Math.PI + Math.PI / N;
+      var ax = Math.cos(f0) * h, ay = Math.sin(f0) * h, bx = Math.cos(f1) * h, by = Math.sin(f1) * h;
+      var px = Math.cos(mid) * pr, py = Math.sin(mid) * pr, q0 = f0 - beta, q1 = f1 - beta;
+      var a0 = Math.atan2(py - ay, px - ax), a1 = Math.atan2(Math.sin(q0) * D - ay, Math.cos(q0) * D - ax);
+      var b1 = Math.atan2(Math.sin(q1) * D - by, Math.cos(q1) * D - bx), b0 = Math.atan2(py - by, px - bx);
+      gx.save();
+      gx.beginPath();
+      gx.arc(ax, ay, rho, a0, a1, false); gx.arc(0, 0, D, q0, q1, false); gx.arc(bx, by, rho, b1, b0, true);
+      gx.closePath();
+      // emerald-anodised metal; each panel catches the key light at its own angle
+      var dir = q0 + Math.PI / N, lit = Math.pow(0.5 + 0.5 * Math.cos(dir + 2.2), 1.6), ox = Math.cos(dir - 1.1) * D * 0.5, oy = Math.sin(dir - 1.1) * D * 0.5;
+      var mx = Math.cos(dir) * D * 0.6, my = Math.sin(dir) * D * 0.6, g = gx.createLinearGradient(mx - ox, my - oy, mx + ox, my + oy);
+      g.addColorStop(0, 'rgb(' + mix([4, 18, 12], [13, 50, 34], lit) + ')');
+      g.addColorStop(0.55, 'rgb(' + mix([9, 36, 25], [34, 98, 68], lit) + ')');
+      g.addColorStop(1, 'rgb(' + mix([5, 22, 15], [16, 58, 40], lit) + ')');
+      gx.fillStyle = g; gx.fill(); gx.clip();
+      // soft shadow from the panel lying over this one
+      gx.strokeStyle = 'rgba(0,6,3,.2)';
+      [22, 14, 7].forEach(function (w) { gx.lineWidth = w * S; gx.beginPath(); gx.arc(bx, by, rho, b0, b1, false); gx.stroke(); });
+      // engraved inlay lines that follow the edge, then the gold edge itself
+      gx.lineWidth = Math.max(0.6, 0.9 * S);
+      gx.strokeStyle = rgba(GOLD, 0.2 + 0.12 * lit); gx.beginPath(); gx.arc(ax, ay, rho + 11 * S, a0 - 0.5, a1 + 0.3, false); gx.stroke();
+      gx.strokeStyle = rgba(MINT, 0.13); gx.beginPath(); gx.arc(ax, ay, rho + 17 * S, a0 - 0.5, a1 + 0.3, false); gx.stroke();
+      gx.lineWidth = Math.max(1.4, 3.6 * S);
+      gx.strokeStyle = 'rgb(' + mix([112, 78, 30], [255, 226, 158], clamp(0.2 + 0.7 * lit + warm * 0.5, 0, 1)) + ')';
+      gx.beginPath(); gx.arc(ax, ay, rho, a0, a1, false); gx.stroke();
+      gx.restore();
+    }
+    gx.restore();
+  }
+
+  // ---- the tunnel of golden light behind the panels ----
+  function drawTunnel(t, k) {
+    var D = G.D, S = G.S, i, p, lift = Math.sqrt(k), boost = seg(t, T.SHOW, T.EMERGE);
+    gx.save();
+    gx.beginPath(); gx.arc(0, 0, D, 0, TAU); gx.clip();
+    var g = gx.createRadialGradient(0, 0, 0, 0, 0, D);
+    g.addColorStop(0, '#FFF3D0'); g.addColorStop(0.16, '#F3CC7C'); g.addColorStop(0.4, '#A5732A'); g.addColorStop(0.72, '#3C2A10'); g.addColorStop(1, '#0A140C');
+    gx.globalAlpha = lift; gx.fillStyle = g; gx.fillRect(-D, -D, D * 2, D * 2); gx.globalAlpha = 1;
+    gx.globalCompositeOperation = 'lighter';
+    // light-streaked walls: layers of the same texture growing past the viewer in an endless loop
+    for (i = 0; i < 4; i++) {
+      p = frac(t * 0.62 + i / 4);
+      gx.save(); gx.rotate(i * 1.7 + t * 0.12);
+      spr(gx, FX.fibre, 0, 0, D * 0.2 * Math.pow(9, p), lift * 0.85 * Math.sin(Math.PI * p));
+      gx.restore();
+    }
+    // structural ribs receding in true perspective
+    for (i = 0; i < 6; i++) {
+      var z = i + 1 - frac(t * 1.1), r = D / (0.72 + z * 0.62);
+      gx.strokeStyle = rgba('255,226,160', lift * 0.34 / (0.6 + z * 0.4)); gx.lineWidth = Math.max(0.6, 5 * S / (0.7 + z));
+      gx.beginPath(); gx.arc(0, 0, r, 0, TAU); gx.stroke();
+    }
+    spr(gx, FX.gold, 0, 0, D * (0.7 + 0.5 * boost), 0.9 * lift);
+    spr(gx, FX.pale, 0, 0, D * (0.34 + 0.5 * boost), lift);
+    gx.restore();
+  }
+
+  // ---- the DNCRP logo, revealed by a horizontal scanning beam ----
+  function drawLogo(t) {
+    var k = sineInOut(seg(t, T.LOGO0, T.LOGO1)), out = seg(t, T.LOGO_OUT0, T.LOGO_OUT1);
+    if (k <= 0 || out >= 1) return;
+    var L = G.L, S = G.S, half = L * 1.1, y = -half + 2 * half * k, a = 1 - easeInOut(out), o = sway(t, 0.5);
+    gx.save();
+    gx.translate(o.x, o.y);
+    var sc = 1 - 0.5 * out * out; gx.scale(sc, sc);   // recedes evenly: never stretched
+    // golden glow behind the medallion, strongest just after the reveal
+    var glow = 0.34 * k + 0.4 * Math.exp(-Math.pow((t - T.LOGO1 - 0.12) / 0.2, 2)) + 0.9 * seg(t, T.OPEN0, T.OPEN0 + 0.2);
+    gx.globalCompositeOperation = 'lighter'; spr(gx, FX.gold, 0, 0, L * 2.05, glow * a); gx.globalCompositeOperation = 'source-over';
+    gx.save();
+    gx.beginPath(); gx.rect(-half * 1.3, -half * 1.3, half * 2.6, y + half * 1.3); gx.clip();
+    gx.save(); gx.globalAlpha = 0.5 * a; gx.fillStyle = '#020a06';   // contact shadow on the panels
+    for (var i = 0; i < 4; i++) { gx.globalAlpha = 0.16 * a; gx.beginPath(); gx.arc(3 * S, 7 * S, L * (1.1 + i * 0.022), 0, TAU); gx.fill(); }
+    gx.restore();
+    spr(gx, logoCv, 0, 0, L, a);
+    spr(gx, ART.rim.base, 0, 0, half / EDGE, a);
+    gx.globalCompositeOperation = 'lighter';
+    gx.save(); gx.rotate(-2.2 + t * 1.1); spr(gx, ART.rim.spec, 0, 0, half / EDGE, a * 0.9); gx.restore();
+    // freshly revealed surface is still warm from the beam
+    if (k < 1) {
+      var wg = gx.createLinearGradient(0, y - L * 0.5, 0, y);
+      wg.addColorStop(0, rgba(GOLD, 0)); wg.addColorStop(1, rgba(GOLD, 0.5));
+      gx.beginPath(); gx.arc(0, 0, L, 0, TAU); gx.clip(); gx.fillStyle = wg; gx.fillRect(-L, y - L * 0.5, L * 2, L * 0.5);
+    }
+    gx.restore();
+    if (k < 1) {   // the beam: a thin hot core inside a wide soft streak
+      var b = Math.sin(Math.PI * clamp(k * 1.04, 0, 1)), bw = G.D * 0.98;
+      gx.globalCompositeOperation = 'lighter'; b = Math.pow(b, 0.4);
+      [[0.075, 0.5, FX.gold], [0.022, 0.95, FX.pale], [0.008, 1, FX.pale]].forEach(function (s) {
+        gx.globalAlpha = s[1] * b; gx.drawImage(s[2], -bw, y - G.R * s[0], bw * 2, G.R * s[0] * 2);
       });
     }
-    return out;
-  })();
-
-  function spinUp(t) { return Math.pow(seg(t, T.CHARGE0, T.OPEN1), 2); }
-
-  function motePos(m, t, R) {
-    var k = easeOutCubic(seg(t, m.d, m.d + m.dur));
-    var rad = R * lerp(m.r0, m.rt, k);
-    var ang = m.a - m.spin * (1 - k) + 0.35 * t + 1.6 * spinUp(t);
-    return { x: Math.cos(ang) * rad, y: Math.sin(ang) * rad };
+    gx.restore();
   }
 
-  function drawMotes(t) {
-    if (t > 2.3) return;
-    var R = G.R, S = G.S;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    for (var i = 0; i < MOTES.length; i++) {
-      var m = MOTES[i], a = seg(t, m.d, m.d + 0.12) * (1 - seg(t, 1.5, 2.3));
-      if (a <= 0.01) continue;
-      var p1 = motePos(m, t, R), p0 = motePos(m, t - 0.022, R);   // a short light trail
-      ctx.strokeStyle = rgba(m.gold ? PALE : MINT, a * 0.9);
-      ctx.lineWidth = m.w * S;
-      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    }
-    ctx.restore();
-  }
+  function drawGate(t) {
+    var R = G.R, S = G.S, i, k = gateCv.width / (G.half * 2), a = seg(t, T.RING0, T.RING0 + 0.6), open = openAt(t);
+    gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.globalAlpha = 1;
+    gx.clearRect(0, 0, gateCv.width, gateCv.height);
+    if (a <= 0) return;
+    gx.setTransform(k, 0, 0, k, gateCv.width / 2, gateCv.height / 2);
+    var l1 = lockK(t, 0), l2 = lockK(t, 0.08), l3 = lockK(t, 0.16);
+    var spin = 0.1 * t + 1.5 * Math.pow(seg(t, T.OPEN0 - 0.35, T.OPEN1 + 0.5), 2), power = seg(t, T.LOGO1, T.OPEN1);
 
-  // the tunnel of light seen through the opening
-  var STREAKS = (function () {
-    var r = makeRng(5), out = [];
-    for (var i = 0; i < 28; i++) out.push({ a: r() * TAU, o: r(), v: 0.6 + r() * 0.6 });
-    return out;
-  })();
+    // dark glass body behind the rings, then the opening
+    tilted(gx, -0.6, 0.95 * l3, -0.35, t, function () {
+      var g = gx.createRadialGradient(0, 0, G.D * 0.94, 0, 0, R * 0.95);
+      g.addColorStop(0, rgba('2,10,7', 0.96 * a)); g.addColorStop(0.5, rgba('8,34,24', 0.94 * a)); g.addColorStop(1, rgba('3,14,10', 0.96 * a));
+      gx.fillStyle = g; gx.beginPath(); gx.arc(0, 0, R * 0.95, 0, TAU); if (t >= T.OPEN0) gx.arc(0, 0, G.D, 0, TAU, true); gx.fill();
+      if (t >= T.OPEN0) drawTunnel(t, open);
+      var close = 1 - easeInOut(seg(t, T.IRIS0, T.IRIS1)), ap = t >= T.OPEN0 ? open : close;
+      drawIris(Math.min(ap, 0.995), 0.35 + 1.15 * ap, seg(t, T.IRIS0 - 0.1, T.IRIS0 + 0.3), seg(t, T.OPEN0, T.OPEN0 + 0.25));
+    });
+    drawLogo(t);
 
-  function drawTunnel(t, k) {
-    var D = G.D, S = G.S, i, p, open = Math.sqrt(k);   // light comes up quickly once the gap appears
-    var boost = seg(t, 2.9, T.EMERGE) * (1 - seg(t, T.EMERGE + 0.2, T.EMERGE + 1.2));
-    ctx.save();
-    ctx.beginPath(); ctx.arc(0, 0, D, 0, TAU); ctx.clip();
-    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, D);
-    g.addColorStop(0, rgba('255,252,240', 0.9 * open + 0.1 * boost));
-    g.addColorStop(0.22 + 0.1 * boost, rgba('243,214,140', 0.75 * open));
-    g.addColorStop(0.6, rgba(LEAF, 0.5 * open));
-    g.addColorStop(1, rgba('6,24,15', 0.92 * open));
-    ctx.fillStyle = g; ctx.fillRect(-D, -D, D * 2, D * 2);
+    metalRing(t, ART.lip, R * 0.79, a, -0.6, 0.95 * l3, -0.3, 1.9 - t * 0.8, 0.7 + 0.3 * power);
 
-    ctx.globalCompositeOperation = 'lighter';
-    // rings flying toward the viewer
-    for (i = 0; i < 8; i++) {
-      p = frac(t * 0.55 + i / 8);
-      ctx.strokeStyle = rgba('243,226,179', open * 0.5 * Math.sin(Math.PI * p));
-      ctx.lineWidth = (0.6 + 2.6 * p) * S;
-      ctx.beginPath(); ctx.arc(0, 0, D * p * p, 0, TAU); ctx.stroke();
-    }
-    // light streaks
-    ctx.lineCap = 'round';
-    for (i = 0; i < STREAKS.length; i++) {
-      var s = STREAKS[i]; p = frac(t * s.v + s.o);
-      var r0 = D * p * p * 0.55, r1 = D * p * p, ca = Math.cos(s.a), sa = Math.sin(s.a);
-      ctx.strokeStyle = rgba(PALE, open * 0.4 * Math.sin(Math.PI * p));
-      ctx.lineWidth = (0.6 + 1.4 * p) * S;
-      ctx.beginPath(); ctx.moveTo(ca * r0, sa * r0); ctx.lineTo(ca * r1, sa * r1); ctx.stroke();
-    }
-    ctx.restore();
-    // the aperture's own rim
-    ctx.strokeStyle = rgba(GOLD, 0.85 * open); ctx.lineWidth = Math.max(1, 1.6 * S);
-    ctx.beginPath(); ctx.arc(0, 0, D, 0, TAU); ctx.stroke();
-  }
-
-  // the DNCRP logo, revealed top-down by a scan line
-  function drawLogo(t, withScan) {
-    var L = G.L, S = G.S, k = seg(t, T.LOGO0, T.LOGO1);
-    if (k <= 0) return;
-    var half = L * 1.08, sy = -half + 2 * half * k;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(-half, -half, half * 2, sy + half); ctx.clip();
-    var gb = Math.floor(t * 24);
-    if (t < T.LOGO1 + 0.3 && hash(gb) < 0.32) {
-      // hologram glitch: the logo tears into offset bands with colour fringes
-      var bands = 4, bh = half * 2 / bands, src = logoCv.height / (half * 2);
-      for (var i = 0; i < bands; i++) {
-        var off = (hash(gb * 7 + i) - 0.5) * L * 0.3;
-        ctx.drawImage(logoCv, 0, i * bh * src, logoCv.width, bh * src, -half + off, -half + i * bh, half * 2, bh);
+    // segmented ring: the metal stays lit from one side while the gaps rotate across it
+    metalRing(t, ART.segs, R * 0.862, a, 1.35, -1.25 * l2, 0, -0.7 + t * 0.9, 0.7 + 0.3 * power);
+    tilted(gx, 1.35, -1.25 * l2, 0, t, function () {
+      gx.rotate(-spin * 1.5);
+      gx.globalAlpha = a; gx.lineWidth = R * 0.066; gx.strokeStyle = '#04120C'; gx.beginPath();
+      for (i = 0; i < 6; i++) { var g0 = i * TAU / 6, gw = i % 2 ? 0.05 : 0.2; gx.moveTo(Math.cos(g0) * R * 0.831, Math.sin(g0) * R * 0.831); gx.arc(0, 0, R * 0.831, g0, g0 + gw); }
+      gx.stroke();
+      // data points inside the wide gaps, switching on and off in a running pattern
+      for (i = 0; i < 18; i++) {
+        var da = ((i / 6 | 0) * 2) * TAU / 6 + 0.033 + (i % 6) * 0.027, on = frac(Math.sin((i * 7 + Math.floor(t * 5 + i * 0.37)) * 12.9898) * 43758.5453) > 0.45;
+        gx.fillStyle = rgba(on ? '150,236,188' : MINT, (on ? 0.95 : 0.25) * a);
+        gx.beginPath(); gx.arc(Math.cos(da) * R * 0.831, Math.sin(da) * R * 0.831, R * 0.0062, 0, TAU); gx.fill();
       }
-      ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = Math.max(1.2, 2 * S);
-      ctx.strokeStyle = 'rgba(0,229,255,.55)'; ctx.beginPath(); ctx.arc(-3 * S, 0, L, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,60,120,.5)'; ctx.beginPath(); ctx.arc(3 * S, 0, L, 0, TAU); ctx.stroke();
-      ctx.globalCompositeOperation = 'source-over';
-    } else ctx.drawImage(logoCv, -half, -half, half * 2, half * 2);
-    var sl = 1 - seg(t, T.LOGO1, T.LOGO1 + 0.5);   // scan lines while it materialises
-    if (sl > 0) { ctx.globalAlpha *= sl; ctx.drawImage(scanCv, -half, -half, half * 2, half * 2); }
-    ctx.restore();
-    if (withScan && k < 1) {
-      var cw = Math.sqrt(Math.max(0, half * half - sy * sy)) * 1.15, bh = 14 * S;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      var vg = ctx.createLinearGradient(0, sy - bh, 0, sy);
-      vg.addColorStop(0, rgba(MINT, 0)); vg.addColorStop(1, rgba(MINT, 0.35));
-      ctx.fillStyle = vg; ctx.fillRect(-cw, sy - bh, cw * 2, bh);
-      var hg = ctx.createLinearGradient(-cw, 0, cw, 0);
-      hg.addColorStop(0, rgba(PALE, 0)); hg.addColorStop(0.5, rgba(PALE, 0.95)); hg.addColorStop(1, rgba(PALE, 0));
-      ctx.fillStyle = hg; ctx.fillRect(-cw, sy - 0.75 * S, cw * 2, Math.max(1, 1.5 * S));
-      ctx.restore();
-    }
+      gx.globalAlpha = 1;
+    });
+
+    // graduation ring
+    tilted(gx, 0.3, 1.1 * l1, 0.1, t, function () { gx.rotate(spin); spr(gx, tickCv, 0, 0, R, a * (0.75 + 0.25 * power)); });
+    metalRing(t, ART.bezel, R, a, 0.3, 1.1 * l1, 0.3, -2.2 + t * 0.75, 0.8 + 0.3 * power);
+
+    // a fine outer orbit carrying data points
+    var oa = seg(t, 1.0, 1.6);
+    if (oa > 0) tilted(gx, 0.3, 1.1 * l1, 0.55, t, function () {
+      gx.globalCompositeOperation = 'lighter'; gx.rotate(-spin * 0.8);
+      gx.lineWidth = Math.max(0.6, S); gx.strokeStyle = rgba(GOLD, 0.32 * oa);
+      for (i = 0; i < 3; i++) { gx.beginPath(); gx.arc(0, 0, R * 1.075, i * TAU / 3, i * TAU / 3 + 1.75 * easeOutCubic(oa)); gx.stroke(); }
+      for (i = 0; i < 9; i++) {
+        var pa = (i / 3 | 0) * TAU / 3 + 0.25 + (i % 3) * 0.55;
+        spr(gx, i % 3 === 1 ? FX.dotMint : FX.dot, Math.cos(pa) * R * 1.075, Math.sin(pa) * R * 1.075, R * 0.026, oa);
+      }
+    });
+    gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over';
   }
 
-  // the inner disc: whole until the opening, then two halves that slide apart
-  function drawDisc(t, a, open) {
-    var D = G.D, S = G.S;
-    var ha = a * (1 - seg(open, 0.55, 1));
-    if (ha <= 0.002) return;
-    var dx = D * 1.05 * open;
-    var sides = open > 0 ? [-1, 1] : [0];
-    // while opening, the halves retract into the ring like sliding doors
-    if (open > 0) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, D, 0, TAU); ctx.clip(); }
-    for (var i = 0; i < sides.length; i++) {
-      var s = sides[i];
-      ctx.save();
-      ctx.globalAlpha = ha;
-      ctx.translate(s * dx, 0);
-      if (s) { ctx.beginPath(); ctx.rect(s < 0 ? -D - 2 : 0, -D - 2, D + 2, D * 2 + 4); ctx.clip(); }
-      ctx.drawImage(patCv, -D, -D, D * 2, D * 2);
-      drawHexWave(t);
-      drawLogo(t, !s);
-      if (s) {   // a glint runs along each cut edge
-        var gl = Math.sin(Math.PI * seg(open, 0, 0.7)), ew = Math.max(1.5, 3 * S);
-        if (gl > 0.01) {
-          ctx.globalCompositeOperation = 'lighter';
-          var eg = ctx.createLinearGradient(0, -D, 0, D);
-          eg.addColorStop(0, rgba(PALE, 0)); eg.addColorStop(0.5, rgba(PALE, gl)); eg.addColorStop(1, rgba(PALE, 0));
-          ctx.fillStyle = eg; ctx.fillRect(s < 0 ? -ew : 0, -D, ew, D * 2);
+  /* =========================================================
+     The stage around it
+     ========================================================= */
+  // dust in real depth: far motes are pinpoints, near ones drift past out of focus
+  var DUST = (function () {
+    var r = makeRng(77), out = [];
+    for (var i = 0; i < 120; i++) out.push({ x: r() * 2 - 1, y: r() * 2 - 1, z: r(), v: 0.018 + r() * 0.03, ph: r() * TAU, mint: r() < 0.16, a: 0.35 + r() * 0.65 });
+    return out;
+  })();
+
+  function drawDust(t) {
+    var a = seg(t, 0, 0.8) * (1 - seg(t, T.DUST0, T.END)), n = quality ? (W < 700 ? 70 : DUST.length) : 45, span = Math.max(W, H) * 0.62;
+    if (a <= 0.003) return;
+    var rush = 0.5 * Math.pow(seg(t, T.OPEN0, T.EMERGE + 0.9), 2);   // drawn toward the viewer as the gateway opens
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < n; i++) {
+      var d = DUST[i], z = frac(d.z - t * d.v - rush * 0.5), f = 1 / (0.35 + z * 1.5), fade = Math.min(1, z * 6, (1 - z) * 5);
+      var x = G.C.x + (d.x + 0.02 * Math.sin(t * 0.7 + d.ph)) * span * f, y = G.C.y + (d.y - t * 0.012 + 0.02 * Math.cos(t * 0.6 + d.ph)) * span * f;
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+      var tw = 0.65 + 0.35 * Math.sin(t * 1.7 + d.ph), near = z < 0.22;
+      if (near) spr(ctx, FX.bokeh, x, y, (5 + 13 * (0.22 - z) / 0.22) * Math.max(0.8, G.S), a * d.a * fade * 0.22);
+      else spr(ctx, d.mint ? FX.dotMint : FX.dot, x, y, 1.6 + 2.6 * f, a * d.a * fade * tw * 0.85);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // gold and emerald light that converges on the rings and becomes them
+  var MOTES = (function () {
+    var r = makeRng(31), out = [], radii = [0.965, 0.965, 0.965, 0.9, 0.83, 0.77];
+    for (var i = 0; i < 260; i++) {
+      out.push({ a: r() * TAU, r0: 1.5 + r() * 1.9, rt: radii[(r() * 6) | 0] + (r() - 0.5) * 0.03, d: r() * 0.5, dur: 0.6 + r() * 0.25,
+        spin: 0.9 + r() * 0.9, lift: (r() - 0.5) * 0.9, mint: r() < 0.3, w: 0.6 + r() * 0.9 });
+    }
+    return out;
+  })();
+  function motePos(m, t) {
+    var k = easeInOut(seg(t, T.GATHER0 + m.d, T.GATHER0 + m.d + m.dur)), rad = G.R * lerp(m.r0, m.rt, k), ang = m.a - m.spin * (1 - k) + 0.12 * t;
+    return { x: Math.cos(ang) * rad, y: Math.sin(ang) * rad * lerp(0.72, 1, k) + m.lift * G.R * (1 - k) };
+  }
+  function drawMotes(t) {
+    if (t < T.GATHER0 || t > T.GATHER1 + 0.5) return;
+    ctx.save(); ctx.translate(G.C.x, G.C.y);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0, n = quality ? MOTES.length : 130; i < n; i++) {
+      var m = MOTES[i], end = T.GATHER0 + m.d + m.dur, a = seg(t, T.GATHER0 + m.d, T.GATHER0 + m.d + 0.25) * (1 - seg(t, end, end + 0.35));
+      if (a <= 0.01) continue;
+      for (var j = quality ? 4 : 1; j >= 0; j--) {   // a soft tapering tail
+        var p = motePos(m, t - j * 0.009), f = 1 - j / 5;
+        spr(ctx, m.mint ? FX.dotMint : FX.dot, p.x, p.y, (2 + m.w * 3) * Math.max(0.8, G.S) * (0.4 + 0.6 * f), a * f * f);
+      }
+    }
+    ctx.restore();
+  }
+
+  // soft shafts falling from above the stage
+  function drawVolume(t, fade) {
+    var a = sineInOut(seg(t, 0, 1.3)) * fade, s = Math.max(H * 1.25, W * 0.62);
+    ctx.globalCompositeOperation = 'lighter';
+    [[FX.shaftA, 0.05, 0.22], [FX.shaftB, -0.07, 0.13]].forEach(function (v, i) {
+      ctx.save(); ctx.translate(G.C.x, -H * 0.22); ctx.rotate(1.9 * i + 0.12 * Math.sin(t * 0.35 + i) + t * v[1]);
+      spr(ctx, v[0], 0, 0, s, a * v[2]); ctx.restore();
+    });
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawReflection(t, sc) {   // polished floor: the gateway mirrored, fading with distance
+    var R = G.R, w = refCv.width, h = refCv.height, r = gateCv.width / (G.half * 2), src = R * 0.46;
+    rx.setTransform(1, 0, 0, 1, 0, 0); rx.globalCompositeOperation = 'source-over'; rx.clearRect(0, 0, w, h);
+    rx.translate(0, h); rx.scale(1, -1);
+    rx.drawImage(gateCv, 0, (G.half + R * 1.12 - src) * r, gateCv.width, src * r, 0, 0, w, h);
+    rx.setTransform(1, 0, 0, 1, 0, 0);
+    var g = rx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(0.45, 'rgba(0,0,0,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    rx.globalCompositeOperation = 'destination-in'; rx.fillStyle = g; rx.fillRect(0, 0, w, h);
+    ctx.drawImage(refCv, -G.half * sc, R * 1.12 * sc, G.half * 2 * sc, R * 0.42 * sc);
+  }
+
+  // bloom: a reduced copy multiplied by itself keeps only the brightest metal and light
+  function drawBloom(t, a) {
+    var A = bloomA.getContext('2d'), B = bloomB.getContext('2d'), n = bloomA.width, m = bloomB.width, h = G.half;
+    A.globalCompositeOperation = 'copy'; A.drawImage(gateCv, 0, 0, n, n);
+    A.globalCompositeOperation = 'multiply'; A.drawImage(bloomA, 0, 0);
+    var lo = 1 - seg(t, T.LOGO_OUT0, T.LOGO_OUT1);
+    if (t > T.LOGO0 && lo > 0) {   // the logo itself must stay crisp and true in colour: no bloom from it
+      var o = sway(t, 0.5), u = n / (h * 2);
+      A.globalCompositeOperation = 'destination-out'; A.fillStyle = 'rgba(0,0,0,' + lo.toFixed(3) + ')';
+      A.beginPath(); A.arc(n / 2 + o.x * u, n / 2 + o.y * u, G.L * 1.02 * u, 0, TAU); A.fill();
+    }
+    B.globalCompositeOperation = 'copy'; B.drawImage(bloomA, 0, 0, m, m);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a * 0.3; ctx.drawImage(bloomA, -h, -h, h * 2, h * 2);
+    ctx.globalAlpha = a * 0.34; ctx.drawImage(bloomB, -h * 1.025, -h * 1.025, h * 2.05, h * 2.05);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawCaption(t) {   // the office's name under its logo, held only while the logo is shown
+    var a = sineInOut(seg(t, T.LOGO0 + 0.3, T.LOGO1 + 0.1)) * (1 - seg(t, T.OPEN0 + 0.05, T.OPEN0 + 0.35)), name = cfg.office && cfg.office.name;
+    if (a <= 0.003 || !name) return;
+    var size = clamp(G.R * 0.092, 14, 28), max = W * 0.88;
+    ctx.font = '600 ' + size + 'px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var w = ctx.measureText(name).width;
+    if (w > max) ctx.font = '600 ' + size * max / w + 'px ' + SANS;
+    ctx.fillStyle = rgba('247,228,184', a);
+    ctx.fillText(name, G.C.x, Math.min(H - size * 1.2, G.C.y + G.R * 1.33) + (1 - a) * 6);
+  }
+
+  /* ---------- Emergence: flash, one soft shockwave, embers ---------- */
+  var EMBERS = (function () {
+    var r = makeRng(9), out = [];
+    for (var i = 0; i < 54; i++) out.push({ a: r() * TAU, v: 0.5 + r() * 1.5, life: 0.9 + r() * 1.1, s: 1.6 + r() * 2.6, up: 0.1 + r() * 0.25 });
+    return out;
+  })();
+
+  function drawEmergence(t) {
+    var R = G.R, C = G.C, k = t - T.EMERGE, i;
+    ctx.globalCompositeOperation = 'lighter';
+    // light streaming past the phone while it rushes forward (motion impression)
+    var rush = Math.exp(-Math.pow((t - T.EMERGE) / 0.16, 2));
+    if (rush > 0.01) {
+      var p = phoneAt(t);
+      for (i = 5; i > 0; i--) {   // zoom-blur echoes just outside the phone's edges
+        var f = phoneAt(t + 0.011 * i).s / p.s, w = PH.w * p.s * Math.max(1, f) + i * 3, h = PH.h * p.s * Math.max(1, f) + i * 3, r = w * 0.17;
+        ctx.fillStyle = rgba('255,238,204', 0.07 * rush);
+        ctx.beginPath(); roundRect(ctx, C.x - w / 2, C.y - h / 2, w, h, r); ctx.fill();
+      }
+    }
+    if (k >= 0) {
+      var a = k < 0.05 ? k / 0.05 : Math.exp(-(k - 0.05) * 4.2), big = Math.max(W, H);
+      spr(ctx, FX.gold, C.x, C.y, big * 0.95, 0.42 * a);
+      spr(ctx, FX.pale, C.x, C.y, big * 0.55, 0.6 * a);
+      ctx.globalAlpha = 0.75 * a; ctx.drawImage(FX.pale, C.x - W * 0.75, C.y - R * 0.05, W * 1.5, R * 0.1); ctx.globalAlpha = 1;   // anamorphic streak
+      var q = seg(k, 0, 1.1);
+      if (q < 1) {
+        var rad = R * (1.05 + 2.1 * easeOutCubic(q));
+        for (i = 0; i < 3; i++) {
+          ctx.strokeStyle = rgba('246,212,140', 0.2 * Math.pow(1 - q, 2)); ctx.lineWidth = R * [0.16, 0.07, 0.012][i] * (1 - q * 0.6);
+          ctx.beginPath(); ctx.arc(C.x, C.y, rad, 0, TAU); ctx.stroke();
         }
       }
-      ctx.restore();
+      for (i = 0; i < EMBERS.length; i++) {
+        var e = EMBERS[i], m = k / e.life;
+        if (m >= 1) continue;
+        var d = R * (0.8 + e.v * (1 - Math.exp(-k * 2.6)));
+        spr(ctx, FX.dot, C.x + Math.cos(e.a) * d, C.y + Math.sin(e.a) * d - R * e.up * k * 0.4, e.s * Math.max(0.9, G.S) * 1.6, Math.pow(1 - m, 1.5) * Math.min(1, k * 12));
+      }
     }
-    if (open > 0) ctx.restore();
-    // the halo pulses once as the logo completes
-    var h = seg(t, T.LOGO1, T.LOGO1 + 0.6);
-    if (!open && h > 0 && h < 1) {
-      ctx.strokeStyle = rgba(PALE, 0.7 * (1 - h) * (1 - h));
-      ctx.lineWidth = G.L * 0.05 * (1 - h) + 1;
-      ctx.beginPath(); ctx.arc(0, 0, G.L * (1.06 + 0.45 * easeOutCubic(h)), 0, TAU); ctx.stroke();
-    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function roundRect(c, x, y, w, h, r) {
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
   }
 
-  function drawRings(t, form, charge) {
-    var R = G.R, S = G.S, i, spin = spinUp(t), bright = 0.75 + 0.25 * charge;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-
-    // tick ring
-    var tk = seg(t, 0.2, 0.8);
-    if (tk > 0) {
-      ctx.save();
-      ctx.globalAlpha = tk * (0.7 + 0.3 * charge);
-      ctx.rotate(0.22 * t + 3.2 * spin);
-      ctx.drawImage(tickCv, -R, -R, R * 2, R * 2);
-      ctx.restore();
+  function render(t) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    var fade = 1 - sineInOut(seg(t, T.FADE0, T.FADE1)), open = openAt(t), C = G.C, R = G.R;
+    var k = t - T.EMERGE;
+    if (k >= 0 && k < 0.5) {   // the impact is felt, not seen: a ~3 px nudge
+      var amp = 3 * Math.exp(-k * 11); ctx.translate(amp * Math.sin(k * 70), amp * 0.8 * Math.cos(k * 58));
     }
-
-    // segment ring, turning the other way
-    var sg = seg(t, 0.35, 1.0);
-    if (sg > 0) {
-      ctx.save();
-      ctx.rotate(-0.5 * t - 2.4 * spin);
-      ctx.lineWidth = R * 0.03; ctx.lineCap = 'butt';
-      for (i = 0; i < 4; i++) {
-        var a0 = i * TAU / 4;
-        ctx.strokeStyle = rgba(i % 2 ? MINT : GOLD, (i % 2 ? 0.55 : 0.7) * sg * bright);
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.835, a0, a0 + TAU / 4 * 0.62 * sg); ctx.stroke();
+    if (fade > 0.002) {
+      drawVolume(t, fade);
+      // camera: a slow push-in, then through the gateway as the phone comes out
+      var sc = 0.94 + 0.06 * sineInOut(seg(t, 0, T.OPEN0)) + 0.06 * open + 0.3 * easeOutCubic(seg(t, T.EMERGE - 0.1, T.FADE1));
+      var ga = seg(t, 0.2, 1.4);
+      drawGate(t);
+      ctx.save(); ctx.translate(C.x, C.y);
+      ctx.globalCompositeOperation = 'lighter';
+      spr(ctx, FX.mint, 0, 0, R * 2.3, (0.3 * ga + 0.1 * open) * fade);       // light the gateway casts on the air
+      spr(ctx, FX.gold, 0, 0, R * 2.1, (0.1 * ga + 0.4 * open) * fade);
+      ctx.globalAlpha = (0.2 * ga + 0.5 * open) * fade;                       // and on the floor
+      ctx.drawImage(FX.gold, -R * 1.7, R * 1.12 * sc - R * 0.2, R * 3.4, R * 0.4);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = fade;
+      if (quality) drawReflection(t, sc);
+      ctx.globalAlpha = fade;
+      ctx.save(); ctx.scale(sc, sc);
+      ctx.drawImage(gateCv, -G.half, -G.half, G.half * 2, G.half * 2);
+      if (quality) drawBloom(t, fade);
+      ctx.restore(); ctx.globalAlpha = 1;
+      if (open > 0) {   // rays pour out of the opening: two layers turning against each other
+        var len = R * (1.3 + 2 * open) * sc;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.save(); ctx.rotate(t * 0.1); spr(ctx, FX.shaftA, 0, 0, len, 0.62 * open * fade); ctx.restore();
+        ctx.save(); ctx.rotate(2 - t * 0.13); spr(ctx, FX.shaftB, 0, 0, len * 0.8, 0.5 * open * fade); ctx.restore();
       }
       ctx.restore();
+      drawMotes(t);
+      drawCaption(t);
     }
-
-    // outer ring, drawn on by a sweeping head of light
-    if (form > 0) {
-      var b0 = -Math.PI / 2, b1 = b0 + TAU * form;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = rgba('207,174,98', 0.22 * bright); ctx.lineWidth = R * 0.075;
-      ctx.beginPath(); ctx.arc(0, 0, R, b0, b1); ctx.stroke();
-      ctx.strokeStyle = rgba(PALE, 0.95 * bright); ctx.lineWidth = Math.max(1.2, R * 0.014);
-      ctx.beginPath(); ctx.arc(0, 0, R, b0, b1); ctx.stroke();
-      if (form < 1) {
-        ctx.fillStyle = rgba('255,255,255', 0.95);
-        ctx.beginPath(); ctx.arc(Math.cos(b1) * R, Math.sin(b1) * R, R * 0.028, 0, TAU); ctx.fill();
-      }
-    }
-
-    // thin outer mint ring
-    var m = seg(t, 0.5, 1.1);
-    if (m > 0) {
-      ctx.strokeStyle = rgba(MINT, 0.35 * m); ctx.lineWidth = Math.max(0.8, S);
-      ctx.beginPath(); ctx.arc(0, 0, R * 1.08, 0, TAU); ctx.stroke();
-    }
-
-    // data dots travelling round the ring
-    if (sg > 0) {
-      for (i = 0; i < 6; i++) {
-        var da = i * TAU / 6 + (i % 2 ? 1 : -1) * (t * (0.9 + i * 0.17) + 2 * spin);
-        var dr = R * (i % 2 ? 1.08 : 1);
-        ctx.fillStyle = rgba(i % 2 ? MINT : PALE, 0.9 * sg);
-        ctx.beginPath(); ctx.arc(Math.cos(da) * dr, Math.sin(da) * dr, 2.4 * S, 0, TAU); ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
-  function drawPortal(t) {
-    var C = G.C, R = G.R;
-    var form = easeInOut(seg(t, 0.05, T.FORM1));
-    var charge = seg(t, T.CHARGE0, T.OPEN0);
-    var open = easeInOut(seg(t, T.OPEN0, T.OPEN1));
-    var sc = 1 + 0.12 * open;
-    var tilt = lerp(0.2, 1, easeOutCubic(seg(t, 0, 1.1)));   // it rises off the floor to face the viewer
-    ctx.save();
-    ctx.translate(C.x, C.y + (1 - tilt) * R * 0.9); ctx.scale(sc, sc * tilt);   // drawn around its centre from here
-
-    // the glow the portal casts
-    var ga = 0.2 * seg(t, 0, 0.9) + 0.14 * charge + 0.22 * open, gr = R * 1.5;
-    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, gr);
-    g.addColorStop(0, rgba(LEAF, ga)); g.addColorStop(0.55, rgba(LEAF, ga * 0.8));
-    g.addColorStop(0.75, rgba('207,174,98', ga * 0.35)); g.addColorStop(1, rgba('207,174,98', 0));
-    ctx.fillStyle = g; ctx.fillRect(-gr, -gr, gr * 2, gr * 2);
-
-    if (open > 0) drawTunnel(t, open);
-    var da = seg(t, 0.25, 0.9);
-    if (da > 0) drawDisc(t, da, open);
-    drawRings(t, form, charge);
-    drawArcs(t);
-    if (open > 0) drawRays(t, open);
-    drawMotes(t);
-    ctx.restore();
+    drawDust(t);
+    if (t > T.SHOW && t < T.EMERGE + 2.2) drawEmergence(t);
+    placePhone(t);
   }
 
   /* =========================================================
-     The digital scene around the portal
+     The phone — the real component, moved on the same clock
      ========================================================= */
-  var DIGITS = '০১২৩৪৫৬৭৮৯';
-  function bn(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[d]; }); }
-  // a repeatable pseudo-random value per integer (glitch frames, arc shapes)
-  function hash(n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+  var PH = { w: 300, h: 620, dx: 0, dy: 0, ry: 0 };   // device size, offset from slot to screen centre, resting angle
 
-  // Split Bangla text into shaping-safe clusters: vowel signs and other marks stay
-  // with their consonant, and a hasanta (্) joins the next letter into a conjunct.
-  function clusters(str) {
-    var out = [], cur = '', chars = Array.from(str);
-    for (var i = 0; i < chars.length; i++) {
-      var c = chars[i].codePointAt(0);
-      var mark = (c >= 0x0981 && c <= 0x0983) || c === 0x09BC || (c >= 0x09BE && c <= 0x09CD) || c === 0x09D7 ||
-                 c === 0x09E2 || c === 0x09E3 || c === 0x200C || c === 0x200D;
-      var joined = cur && cur.charCodeAt(cur.length - 1) === 0x09CD;
-      if (cur && !mark && !joined) { out.push(cur); cur = ''; }
-      cur += chars[i];
-    }
-    if (cur) out.push(cur);
-    return out;
+  function measurePhone() {
+    if (!slot) return;
+    var r = slot.getBoundingClientRect();
+    PH.w = r.width; PH.h = r.height;
+    PH.dx = G.C.x - (r.left + r.width / 2); PH.dy = G.C.y - (r.top + r.height / 2);
+    PH.ry = parseFloat(getComputedStyle(slot).getPropertyValue('--ry')) || 0;
   }
 
-  // ---- network of light nodes: they link up, then feed data into the portal ----
-  function buildNetwork() {
-    var r = makeRng(77), C = G.C, R = G.R, nodes = [], tries = 0, i, j;
-    var count = W < 700 ? 22 : 36;
-    while (nodes.length < count && tries++ < 500) {
-      var x = 14 + r() * (W - 28), y = 14 + r() * (H - 28), dx = x - C.x, dy = y - C.y, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < R * 1.6) continue;
-      nodes.push({ x: x, y: y, t0: 0.1 + r() * 0.8, ph: r(), feed: r() < 0.6, link: -1,
-                   rx: C.x + dx / d * R * 1.12, ry: C.y + dy / d * R * 1.12 });
-    }
-    for (i = 0; i < nodes.length; i++) {
-      var best = -1, bd = 1e12;
-      for (j = 0; j < nodes.length; j++) {
-        if (j === i) continue;
-        var ex = nodes[j].x - nodes[i].x, ey = nodes[j].y - nodes[i].y, dd = ex * ex + ey * ey;
-        if (dd < bd) { bd = dd; best = j; }
-      }
-      nodes[i].link = best;
-    }
-    G.nodes = nodes;
+  function phoneAt(t) {
+    var k = seg(t, T.SHOW, T.EMERGE), s, after = t - T.EMERGE, glide = easeInOut(seg(t, T.GLIDE0, T.GLIDE1));
+    if (after < 0) s = 1 / lerp(9, 1.65, Math.pow(k, 0.85));                       // steady travel in depth: natural perspective growth
+    else s = 1.1 - (1.1 - 1 / 1.65) * Math.exp(-after * 7) + 0.012 * Math.min(after, 1.5);  // momentum carries it forward, then it hangs
+    var turn = after < 0 ? 1 : Math.exp(-after * 2.6);
+    return {
+      s: lerp(s, 1, glide), m: 1 - glide,
+      rx: lerp(2 + 11 * turn, 2, glide), ry: lerp(-5 - 21 * turn, PH.ry, glide),
+      o: seg(t, T.SHOW, T.SHOW + 0.14),
+      light: after < 0 ? 1 - 0.8 * sineInOut(k) : 0.2 * Math.exp(-after * 5)              // it arrives as light and resolves into glass and metal
+    };
   }
 
-  function drawNetwork(t) {
-    var a = seg(t, 0.1, 0.9);
-    if (a <= 0) return;
-    var N = G.nodes, S = G.S, i, n, m, on;
-    var e = tEmerge >= 0 && t >= tEmerge ? Math.exp(-(t - tEmerge) * 3) : 0;   // flash on emergence
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    // links between neighbours
-    ctx.strokeStyle = rgba(MINT, 0.12 * a + 0.3 * e); ctx.lineWidth = Math.max(0.5, 0.7 * S);
-    ctx.beginPath();
-    for (i = 0; i < N.length; i++) {
-      n = N[i]; m = N[n.link];
-      if (!m || t < n.t0 + 0.15 || t < m.t0 + 0.15) continue;
-      ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
-    }
-    ctx.stroke();
-    // feed lines into the portal, with data pulses that speed up as it charges
-    var f = seg(t, 0.95, 1.5) * (1 - seg(t, T.EMERGE, T.EMERGE + 0.4));
-    if (f > 0) {
-      ctx.strokeStyle = rgba(GOLD, 0.13 * f); ctx.beginPath();
-      for (i = 0; i < N.length; i++) { n = N[i]; if (n.feed) { ctx.moveTo(n.x, n.y); ctx.lineTo(n.rx, n.ry); } }
-      ctx.stroke();
-      var v = 0.6 + 1.6 * spinUp(t), pr = Math.max(1.2, 1.8 * S);
-      ctx.fillStyle = rgba(PALE, 0.95 * f); ctx.beginPath();
-      for (i = 0; i < N.length; i++) {
-        n = N[i]; if (!n.feed) continue;
-        var p = frac(t * v + n.ph), q = p * p;
-        var px = lerp(n.x, n.rx, q), py = lerp(n.y, n.ry, q);
-        ctx.moveTo(px + pr, py); ctx.arc(px, py, pr, 0, TAU);
-      }
-      ctx.fill();
-    }
-    // the nodes: a ping ring as each one comes on, then a gentle blink
-    for (i = 0; i < N.length; i++) {
-      n = N[i]; on = seg(t, n.t0, n.t0 + 0.12);
-      if (on <= 0) continue;
-      var blink = 0.55 + 0.45 * Math.sin(t * 3 + n.ph * TAU);
-      ctx.fillStyle = rgba(n.feed ? PALE : MINT, (0.5 + 0.5 * blink) * on * a + e);
-      ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(1.2, 1.7 * S), 0, TAU); ctx.fill();
-      var pk = seg(t, n.t0, n.t0 + 0.6);
-      if (pk < 1) {
-        ctx.strokeStyle = rgba(MINT, 0.6 * (1 - pk)); ctx.lineWidth = Math.max(0.6, S);
-        ctx.beginPath(); ctx.arc(n.x, n.y, (3 + 12 * easeOutCubic(pk)) * S, 0, TAU); ctx.stroke();
-      }
-    }
-    ctx.restore();
+  var settled = false;
+  function placePhone(t) {
+    if (!rig || settled || t < T.SHOW) return;
+    if (t >= T.GLIDE1) { settlePhone(); return; }
+    var p = phoneAt(t);
+    rig.style.opacity = p.o.toFixed(3);
+    rig.style.transform = 'translate3d(' + (PH.dx * p.m).toFixed(2) + 'px,' + (PH.dy * p.m).toFixed(2) + 'px,0) scale(' + p.s.toFixed(4) + ') rotateX(' + p.rx.toFixed(2) + 'deg) rotateY(' + p.ry.toFixed(2) + 'deg)';
+    if (rigLight) rigLight.style.opacity = p.light.toFixed(3);
   }
-
-  // ---- perspective grid floor under the portal ----
-  function drawFloor(t) {
-    var a = seg(t, 0.05, 0.8), hz = G.hz, cx = G.C.x, S = G.S, depth = H - hz, i;
-    if (a <= 0 || depth < 24) return;
-    ctx.save();
-    var g = ctx.createLinearGradient(0, hz, 0, H);
-    g.addColorStop(0, rgba(MINT, 0)); g.addColorStop(0.3, rgba(MINT, 0.09 * a)); g.addColorStop(1, rgba(MINT, 0.2 * a));
-    ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.6, 0.9 * S);
-    ctx.beginPath();
-    var n = 24, spread = W * 1.8;
-    for (i = 0; i <= n; i++) {
-      var bx = cx - spread / 2 + spread * i / n;
-      ctx.moveTo(cx + (bx - cx) * 0.05, hz); ctx.lineTo(bx, H);
-    }
-    var flow = frac(t * 0.55);   // cross lines glide toward the viewer
-    for (i = 0; i < 12; i++) { var z = (i + flow) / 12, y = hz + depth * z * z; ctx.moveTo(0, y); ctx.lineTo(W, y); }
-    ctx.stroke();
-    // horizon glow
-    var hg = ctx.createLinearGradient(0, 0, W, 0);
-    hg.addColorStop(0, rgba(MINT, 0)); hg.addColorStop(0.5, rgba(MINT, 0.35 * a)); hg.addColorStop(1, rgba(MINT, 0));
-    ctx.fillStyle = hg; ctx.fillRect(0, hz - 0.75, W, 1.5);
-    // the emergence sends a ripple racing across the floor
-    if (tEmerge >= 0 && t >= tEmerge && t - tEmerge < 1.3) {
-      var k = (t - tEmerge) / 1.3, ek = easeOutCubic(k);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = rgba(PALE, 0.6 * (1 - k) * a); ctx.lineWidth = Math.max(1, 2.2 * S * (1 - k));
-      ctx.beginPath(); ctx.ellipse(cx, hz, W * 0.9 * ek + 1, depth * ek + 1, 0, 0, Math.PI); ctx.stroke();
-    }
-    ctx.restore();
+  function settlePhone() {   // hand over to the stylesheet, so the resting pose stays responsive
+    settled = true;
+    overlay.classList.add('is-settled');
+    clearPhoneStyles();
   }
-
-  // ---- falling columns of Bangla digits ----
-  var rainCv = [];
-  function buildRain() {
-    var S = G.S, fs = clamp(13 * S, 10, 18), lh = fs * 1.3, n = 18, k, i, r = makeRng(23);
-    G.rain = { fs: fs, w: fs * 1.4, h: lh * n, cols: [] };
-    for (k = 0; k < 5; k++) {
-      var cv = rainCv[k] || (rainCv[k] = document.createElement('canvas'));
-      cv.width = Math.ceil(fs * 1.4 * DPR); cv.height = Math.ceil(lh * n * DPR);
-      var c = cv.getContext('2d');
-      c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, fs * 1.4, lh * n);
-      c.font = '600 ' + fs + 'px ' + SANS; c.textAlign = 'center'; c.textBaseline = 'middle';
-      for (i = 0; i < n; i++) {   // brighter toward the head of the column (its bottom)
-        c.fillStyle = i === n - 1 ? rgba(PALE, 0.95) : rgba(MINT, Math.pow((i + 1) / n, 2.2) * 0.8);
-        c.fillText(DIGITS[(r() * 10) | 0], fs * 0.7, lh * (i + 0.5));
-      }
-    }
-    var gap = Math.max(fs * 2.4, 28);
-    for (var x = gap / 2; x < W; x += gap) {
-      if (Math.abs(x - G.C.x) < G.R * 1.35) continue;   // keep the portal clear
-      G.rain.cols.push({ x: x, k: (r() * 5) | 0, v: 0.22 + r() * 0.3, o: r(), a: 0.12 + r() * 0.22 });
-    }
-  }
-
-  function drawRain(t) {
-    var a = seg(t, 0.2, 1.0) * (1 - seg(t, T.EMERGE - 0.2, T.EMERGE + 0.5));
-    if (a <= 0.01) return;
-    var rn = G.rain, i, c;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, W, G.hz); ctx.clip();   // the rain stops at the floor's horizon
-    for (i = 0; i < rn.cols.length; i++) {
-      c = rn.cols[i];
-      ctx.globalAlpha = a * c.a;
-      ctx.drawImage(rainCv[c.k], c.x - rn.w / 2, -rn.h + frac(t * c.v + c.o) * (G.hz + rn.h), rn.w, rn.h);
-    }
-    ctx.restore();
-  }
-
-  // ---- HUD: brackets closing in, a typed status line and a boot progress bar ----
-  var STATUS = [
-    [0.35, 'ডিজিটাল পোর্টাল প্রস্তুত হচ্ছে'],
-    [T.OPEN0, 'পোর্টাল খুলছে'],
-    [T.SHOW - 0.05, 'স্বাগতম — সিসিএমএস অ্যাপ']
-  ].map(function (s) { return { t: s[0], parts: clusters(s[1]) }; });
-
-  function drawHud(t) {
-    var a = seg(t, 0.3, 0.8) * (1 - seg(t, T.EMERGE, T.EMERGE + 0.35));
-    if (a <= 0.01) return;
-    var C = G.C, R = G.R, S = G.S, i;
-    var k = easeOutCubic(seg(t, 0.3, 1.05)), h = R * lerp(1.85, 1.3, k), hw = Math.min(h, W / 2 - 10), L = R * 0.14;
-    ctx.save();
-    ctx.strokeStyle = rgba(GOLD, 0.75 * a); ctx.lineWidth = Math.max(1, 1.4 * S); ctx.lineCap = 'square';
-    ctx.beginPath();
-    [-1, 1].forEach(function (sx) {
-      [-1, 1].forEach(function (sy) {
-        var x = C.x + sx * hw, y = C.y + sy * h;
-        ctx.moveTo(x - sx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y - sy * L);
-      });
-    });
-    ctx.stroke();
-    var fs = clamp(11 * S, 9, 13);
-    ctx.font = '700 ' + fs + 'px ' + SANS; ctx.fillStyle = rgba(MINT, 0.75 * a); ctx.textBaseline = 'bottom';
-    ctx.textAlign = 'left'; ctx.fillText('DNCRP', C.x - hw, C.y - h - 6 * S);
-    ctx.textAlign = 'right'; ctx.fillText('CCMS', C.x + hw, C.y - h - 6 * S);
-
-    var cur = null;
-    for (i = 0; i < STATUS.length; i++) if (t >= STATUS[i].t) cur = STATUS[i];
-    if (cur) {
-      var n = Math.ceil(cur.parts.length * seg(t, cur.t, cur.t + 0.45));
-      var txt = cur.parts.slice(0, n).join('');
-      var sf = clamp(15 * S, 12, 19), sy = C.y + h + Math.max(20, 24 * S);
-      ctx.font = '600 ' + sf + 'px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = rgba(PALE, 0.92 * a);
-      ctx.fillText(txt, C.x, sy);
-      if (n < cur.parts.length || frac(t * 2) < 0.5) {   // caret
-        ctx.fillStyle = rgba(MINT, 0.9 * a);
-        ctx.fillRect(C.x + ctx.measureText(txt).width / 2 + 3, sy - sf * 0.5, Math.max(1.5, 2 * S), sf);
-      }
-      if (cur === STATUS[0]) {   // boot progress
-        var p = easeInOut(seg(t, 0.4, T.OPEN0 - 0.05)), bw = Math.min(R * 1.3, W * 0.6), bh = Math.max(1.5, 2 * S), by = sy + sf * 1.05;
-        ctx.fillStyle = rgba(MINT, 0.2 * a); ctx.fillRect(C.x - bw / 2, by, bw, bh);
-        ctx.fillStyle = rgba(GOLD, 0.95 * a); ctx.fillRect(C.x - bw / 2, by, bw * p, bh);
-        ctx.font = '600 ' + fs + 'px ' + SANS; ctx.fillStyle = rgba(MINT, 0.85 * a);
-        ctx.fillText(bn(Math.round(p * 100)) + '%', C.x, by + bh + fs * 0.95);
-      }
-    }
-    ctx.restore();
-  }
-
-  // ---- light waves running across the hex grid ----
-  function drawHexWave(t) {
-    var D = G.D, waves = [[0.85, 1.45], [1.35, 1.95], [2.0, 2.7]], i, k;
-    for (i = 0; i < waves.length; i++) {
-      k = seg(t, waves[i][0], waves[i][1]);
-      if (k <= 0 || k >= 1) continue;
-      var r1 = D * 1.15 * easeOutCubic(k), r0 = Math.max(0, r1 - D * 0.24);
-      ctx.save();
-      ctx.beginPath(); ctx.arc(0, 0, r1, 0, TAU); ctx.arc(0, 0, r0, 0, TAU, true); ctx.clip();
-      ctx.globalAlpha *= 1 - k; ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(hexLitCv, -D, -D, D * 2, D * 2);
-      ctx.restore();
-    }
-  }
-
-  // ---- electric arcs crackling along the ring while it charges ----
-  function drawArcs(t) {
-    var e = seg(t, T.CHARGE0, T.CHARGE0 + 0.15) * (1 - seg(t, 2.2, 2.6));
-    if (e <= 0) return;
-    var R = G.R, S = G.S, b = Math.floor(t * 20), k, j;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    for (k = 0; k < 3; k++) {
-      var a0 = hash(b * 3 + k) * TAU, span = 0.45 + hash(b * 5 + k) * 0.6, segs = 10;
-      ctx.beginPath();
-      for (j = 0; j <= segs; j++) {
-        var ang = a0 + span * j / segs, rr = R * (1 + (j > 0 && j < segs ? (hash(b * 31 + k * 7 + j) - 0.5) * 0.1 : 0));
-        ctx[j ? 'lineTo' : 'moveTo'](Math.cos(ang) * rr, Math.sin(ang) * rr);
-      }
-      ctx.strokeStyle = rgba(MINT, 0.28 * e); ctx.lineWidth = 5 * S; ctx.stroke();
-      ctx.strokeStyle = rgba(PALE, 0.95 * e); ctx.lineWidth = Math.max(0.8, 1.2 * S); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // ---- light rays pouring out of the opening ----
-  function drawRays(t, open) {
-    var a = open * (0.5 + 0.5 * seg(t, 2.8, T.EMERGE)) * (1 - seg(t, T.EMERGE + 0.3, T.EMERGE + 1.6));
-    if (a <= 0.01) return;
-    var len = G.R * (1.5 + 1.6 * open), n = 14, rot = t * 0.15, i;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    var g = ctx.createRadialGradient(0, 0, G.D * 0.25, 0, 0, len);
-    g.addColorStop(0, rgba(PALE, 0.22 * a)); g.addColorStop(0.5, rgba(GOLD, 0.08 * a)); g.addColorStop(1, rgba(GOLD, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    for (i = 0; i < n; i++) {
-      var ang = rot + i * TAU / n + (hash(i) - 0.5) * 0.3, w = 0.04 + hash(i + 20) * 0.07;
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang - w) * len, Math.sin(ang - w) * len);
-      ctx.lineTo(Math.cos(ang + w) * len, Math.sin(ang + w) * len);
-      ctx.closePath();
-    }
-    ctx.fill();
-    ctx.restore();
-  }
-
-
-  /* ---------- Sparks, glitter, flash and shockwave ---------- */
-  var sparks = [], glitter = [];
-
-  function burst() {
-    var P = G.P, R = G.R * 1.12, S = G.S, i, a, ox, oy, tg, sp;
-    for (i = 0; i < 40; i++) {   // thrown off the rim, partly along it
-      a = rand(0, TAU); ox = Math.cos(a); oy = Math.sin(a); tg = rnd() < 0.5 ? -1 : 1; sp = rand(220, 560) * S;
-      sparks.push({ x: P.x + ox * R * 1.02, y: P.y + oy * R * 1.02,
-        vx: (ox * 0.75 - oy * tg * 0.6) * sp, vy: (oy * 0.75 + ox * tg * 0.6) * sp - 40 * S, life: 1, decay: rand(1.6, 2.8) });
-    }
-    for (i = 0; i < 34; i++) {
-      a = rand(0, TAU); ox = Math.cos(a); oy = Math.sin(a); sp = rand(30, 200) * S;
-      glitter.push({ x: P.x + ox * R * rand(0.95, 1.1), y: P.y + oy * R * rand(0.95, 1.1), vx: ox * sp, vy: oy * sp - 70 * S,
-        r: rand(0.8, 1.8) * Math.max(S, 0.8), life: 1, decay: rand(0.45, 0.85), tw: rand(0, 6.28) });
-    }
-  }
-
-  function stepFx(dt) {
-    var i, s, gS = 520 * G.S;
-    for (i = sparks.length - 1; i >= 0; i--) {
-      s = sparks[i]; s.vx *= 1 - 3 * dt; s.vy = s.vy * (1 - 3 * dt) + gS * dt;
-      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.decay * dt;
-      if (s.life <= 0) sparks.splice(i, 1);
-    }
-    for (i = glitter.length - 1; i >= 0; i--) {
-      s = glitter[i]; s.vx *= 1 - 1.6 * dt; s.vy = s.vy * (1 - 1.6 * dt) + 300 * G.S * dt;
-      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.decay * dt; s.tw += 14 * dt;
-      if (s.life <= 0) glitter.splice(i, 1);
-    }
-  }
-
-  function drawFx(t) {
-    var i, s, R = G.R, P = G.P;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    if (tEmerge >= 0 && t >= tEmerge) {
-      var k = t - tEmerge, a = k < 0.06 ? k / 0.06 : Math.exp(-(k - 0.06) * 5);
-      if (a > 0.004) {   // flash of light bursting out of the portal
-        var r = Math.max(W, H) * 0.75;
-        var g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, r);
-        g.addColorStop(0, rgba('255,252,240', 0.7 * a));
-        g.addColorStop(0.25, rgba('243,214,140', 0.32 * a));
-        g.addColorStop(1, rgba('243,214,140', 0));
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      }
-      [[0, 0.8, '243,214,140', 2.6], [0.1, 1.05, MINT, 3.4]].forEach(function (sw) {   // two shockwave rings
-        var w = seg(k, sw[0], sw[1]);
-        if (w <= 0 || w >= 1) return;
-        ctx.strokeStyle = rgba(sw[2], 0.7 * (1 - w) * (1 - w));
-        ctx.lineWidth = R * 0.06 * (1 - w) + 1;
-        ctx.beginPath(); ctx.arc(P.x, P.y, R * (1.12 + easeOutCubic(w) * sw[3]), 0, TAU); ctx.stroke();
-      });
-    }
-    ctx.lineCap = 'round';
-    for (i = 0; i < sparks.length; i++) {
-      s = sparks[i];
-      ctx.strokeStyle = s.life > 0.55 ? 'rgba(255,250,236,' + s.life.toFixed(3) + ')' : 'rgba(227,200,135,' + s.life.toFixed(3) + ')';
-      ctx.lineWidth = Math.max(0.8, 1.4 * G.S * (0.5 + s.life * 0.5));
-      ctx.beginPath(); ctx.moveTo(s.x - s.vx * 0.028, s.y - s.vy * 0.028); ctx.lineTo(s.x, s.y); ctx.stroke();
-    }
-    for (i = 0; i < glitter.length; i++) {
-      s = glitter[i];
-      var tw = 0.55 + 0.45 * Math.sin(s.tw);
-      ctx.fillStyle = 'rgba(243,226,179,' + (s.life * tw).toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
+  function clearPhoneStyles() {
+    if (rig) { rig.style.opacity = ''; rig.style.transform = ''; }
+    if (rigLight) rigLight.style.opacity = '';
   }
 
   /* =========================================================
@@ -871,7 +778,9 @@
      ========================================================= */
   var simT = 0, tOpen = -1, tEmerge = -1, acc = 0, raf = 0, lastTs = 0, running = false, cleared = false;
   var applied = {};
-  var stats = { frames: 0, worst: 0, sum: 0, work: 0, workWorst: 0, cer: { n: 0, sum: 0, worst: 0 }, show: { n: 0, sum: 0, worst: 0 } };
+  var quality = 1, slow = 0;   // drops to 0 (smaller canvas, no bloom or reflection, fewer particles) if the device can't keep up
+  var stats = newStats();
+  function newStats() { return { frames: 0, worst: 0, sum: 0, work: 0, workWorst: 0, cer: { n: 0, sum: 0, worst: 0 }, show: { n: 0, sum: 0, worst: 0 } }; }
 
   function stage_(name) {
     if (applied[name]) return;
@@ -883,23 +792,14 @@
 
   // the soundtrack: each cue fires on the ceremony clock, so it stays on the picture
   var CUES = [
-    [0, 'boot'],                          // soft breath + quiet digital blips
-    [T.LOGO0, 'scan', T.LOGO1 - T.LOGO0], // light sweep over the logo
-    [T.LOGO1, 'lock'],                    // chime: the logo is locked in
-    [T.OPEN0, 'rise', T.EMERGE - T.OPEN0],// warm, quiet chord under the opening
-    [T.EMERGE, 'hit']                     // soft chord bloom + sparkles as the phone comes out
+    [0, 'ambient', T.EMERGE],                    // quiet, even tone under the opening
+    [T.IRIS1 - 0.25, 'activate'],                // the gateway locks: two soft notes
+    [T.LOGO0, 'scan', T.LOGO1 - T.LOGO0],        // the beam crosses the logo
+    [T.LOGO1, 'reveal'],                         // the logo is complete
+    [T.LOGO1 + 0.1, 'rise', T.EMERGE - T.LOGO1 - 0.1], // a gentle pad swelling up to the emergence
+    [T.EMERGE, 'impact']                         // soft, warm bloom (the fireworks start on the same step)
   ];
   var cueAt = 0;
-
-  // the portal starts to part
-  function onOpen() { tOpen = T.OPEN0; }
-
-  // the phone breaks out of the portal: flash, sparks, fireworks
-  function onEmerge() {
-    tEmerge = T.EMERGE;
-    burst();
-    if (live && fw) fw.start();
-  }
 
   function step() {
     simT += STEP;
@@ -907,51 +807,12 @@
       if (live && fw && fw.cue) fw.cue(CUES[cueAt][1], CUES[cueAt][2]);
       cueAt++;
     }
-    if (tOpen < 0 && simT >= T.OPEN0) onOpen();
-    if (tEmerge < 0 && simT >= T.EMERGE) onEmerge();
-    stepFx(STEP);
-  }
-
-  // Fade a group of drawings as ONE layer, so overlapping parts don't show
-  // through each other while they fade in or out. Only used while fading.
-  var layer = null, lctx = null;
-  function withAlpha(alpha, draw) {
-    if (alpha >= 0.999) { draw(); return; }
-    if (!layer) { layer = document.createElement('canvas'); lctx = layer.getContext('2d'); }
-    if (layer.width !== stage.width || layer.height !== stage.height) { layer.width = stage.width; layer.height = stage.height; }
-    var main = ctx;
-    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, layer.width, layer.height);
-    lctx.setTransform(main.getTransform());
-    ctx = lctx; draw(); ctx = main;
-    main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = alpha;
-    main.drawImage(layer, 0, 0);
-    main.restore();
-  }
-
-  function render(t) {
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-
-    // the emergence gives the stage a soft shake (about 3 px)
-    if (tEmerge >= 0 && t >= tEmerge && t - tEmerge < 0.3) {
-      var q = t - tEmerge, amp = 3 * Math.exp(-q * 14);
-      ctx.translate(amp * Math.sin(q * 96), amp * Math.cos(q * 71) * 0.8);
-    }
-    // a slow, barely-there push-in toward the portal
-    var push = 1 + 0.035 * (1 - easeOutCubic(seg(t, 0, 2.4)));
-    ctx.translate(G.C.x, G.C.y); ctx.scale(push, push); ctx.translate(-G.C.x, -G.C.y);
-
-    var a = 1 - easeInOut(seg(t, T.FADE0, T.FADE1));   // the portal dims away behind the phone
-    if (a > 0.002) withAlpha(a, function () {
-      drawFloor(t); drawRain(t); drawNetwork(t);
-      drawPortal(t);
-      drawHud(t);
-    });
-    drawFx(t);
+    if (tOpen < 0 && simT >= T.OPEN0) tOpen = simT;
+    if (tEmerge < 0 && simT >= T.EMERGE) { tEmerge = simT; if (live && fw) fw.start(); }
   }
 
   function stageFor(t) {
-    if (tOpen >= 0) stage_('is-cut');
+    if (t >= T.OPEN0) stage_('is-cut');
     if (t >= T.SHOW) stage_('is-showcase');
     if (t >= T.PRESENT) stage_('is-present');
   }
@@ -963,6 +824,10 @@
       var ms = ts - lastTs;
       stats.frames++; stats.sum += ms; if (ms > stats.worst) stats.worst = ms;
       var ph = simT < T.SHOW ? stats.cer : stats.show; ph.n++; ph.sum += ms; if (ms > ph.worst) ph.worst = ms;
+      slow = ms > 25 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (quality && slow > 10) {   // can't keep up: lighter effects on a smaller canvas, from here on
+        quality = 0; layout();
+      }
     }
     lastTs = ts;
     var w0 = performance.now();
@@ -970,27 +835,19 @@
     while (acc >= STEP) { step(); acc -= STEP; }
     var t = simT + acc;
     stageFor(t);
-    var drawing = t < T.END || sparks.length || glitter.length;
-    if (drawing) {
+    if (t < T.END) {
       render(t);
       var work = performance.now() - w0;
       stats.work += work; if (work > stats.workWorst) stats.workWorst = work;
-    } else if (!cleared) {
-      cleared = true;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, stage.width, stage.height);
+      raf = requestAnimationFrame(frame);
+    } else {
+      if (!settled) settlePhone();
+      clearStage();
+      running = false; raf = 0;
     }
-    // the clock keeps running (drawing nothing) until the present stage has been reached
-    if (drawing || !applied['is-present']) raf = requestAnimationFrame(frame);
-    else running = false;
   }
 
-  /* ---------- Phone: start centred on screen, then settle into its slot ---------- */
-  function measurePhone() {
-    if (!slot) return;
-    var r = slot.getBoundingClientRect();
-    overlay.style.setProperty('--dx', (W / 2 - (r.left + r.width / 2)) + 'px');
-    overlay.style.setProperty('--dy', (H / 2 - (r.top + r.height / 2)) + 'px');
-  }
+  function clearStage() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, stage.width, stage.height); }
 
   /* ---------- Screens cycle with the matching feature ---------- */
   var shotTimer = 0, shotIdx = 0;
@@ -1009,25 +866,25 @@
   }
 
   function resetSim() {
-    rnd = makeRng(20261202);
-    simT = 0; tOpen = -1; tEmerge = -1; cueAt = 0; acc = 0; lastTs = 0; applied = {}; cleared = false;
-    sparks = []; glitter = [];
-    stats = { frames: 0, worst: 0, sum: 0, work: 0, workWorst: 0, cer: { n: 0, sum: 0, worst: 0 }, show: { n: 0, sum: 0, worst: 0 } };
-    layout();
+    simT = 0; tOpen = -1; tEmerge = -1; cueAt = 0; acc = 0; lastTs = 0; applied = {}; settled = false; slow = 0;
+    stats = newStats();
   }
 
   function run(seekTo) {
     resetSim();
-    if (reduced) {
-      overlay.classList.add('is-showcase', 'is-present');
+    if (isReduced()) {   // no ceremony, no sound: straight to the presentation
+      overlay.classList.add('is-showcase', 'is-present', 'is-settled');
       startShots();
       return;
     }
+    layout();
     stage_('is-ceremony');
     if (seekTo != null) { // deterministic preview of a single frame: ?preview=launch&t=2.8
-      overlay.style.animation = 'none';
+      overlay.style.animation = 'none'; overlay.classList.add('is-still');
       while (simT + STEP <= seekTo) step();
-      stageFor(seekTo); render(seekTo);
+      simT = seekTo;
+      stageFor(seekTo);
+      if (seekTo < T.END) render(seekTo); else settlePhone();
       return;
     }
     live = true;
@@ -1040,12 +897,13 @@
     if (fw) fw.stop();
     cancelAnimationFrame(raf); raf = 0;
     clearInterval(shotTimer); shotTimer = 0;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, stage.width, stage.height);
+    clearStage();
   }
 
   function resetState() {
     overlay.classList.add('lx-reset');
-    STAGES.forEach(function (c) { overlay.classList.remove(c); });
+    STAGES.concat('is-settled', 'is-still').forEach(function (c) { overlay.classList.remove(c); });
+    clearPhoneStyles();
     shots.forEach(function (s, k) { s.classList.toggle('is-active', k === 0); });
     if (phScreen) phScreen.classList.add('is-light-bar');
     feats.forEach(function (f) { f.classList.remove('is-on'); });
@@ -1074,16 +932,17 @@
   btn.addEventListener('click', function () {
     if (btn.classList.contains('is-pressing')) return;
     btn.classList.add('is-pressing');
-    if (fw) fw.unlock();   // the click is the user gesture browsers need to allow sound
+    if (fw && !isReduced()) fw.unlock();   // the click is the user gesture browsers need to allow sound
     setTimeout(function () { btn.classList.remove('is-pressing'); open(); }, 450);
   });
 
   closeBtn.addEventListener('click', close);
   window.addEventListener('resize', function () {
     if (overlay.hidden || !G) return;
-    layout();                                       // re-centres and re-fits the portal, redraws its artwork
+    if (simT <= 0 || simT >= T.END || settled && !running) return;   // the stylesheet handles the settled layout
+    layout();                                 // re-centres and re-fits the gateway
     if (applied['is-showcase']) measurePhone();
-    if (!running && simT > 0) render(simT);   // a frozen preview frame: redraw it at the new size
+    if (!running) render(simT);               // a frozen preview frame: redraw it at the new size
   });
 
   document.addEventListener('keydown', function (e) {
@@ -1107,5 +966,6 @@
   if (/[?&]preview=launch\b/.test(location.search)) {
     var m = /[?&]t=([\d.]+)/.exec(location.search);
     open(m ? parseFloat(m[1]) : null);
-  }
+  } else if (document.readyState === 'complete') prewarm();
+  else window.addEventListener('load', prewarm, { once: true });
 })();
