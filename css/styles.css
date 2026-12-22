@@ -119,23 +119,22 @@ p { margin: 0; }
 /* =========================================================
    Header (identity)
    ========================================================= */
+/* DNCRP logo | centred name + ministry | Government of Bangladesh logo */
 .lp-head {
   position: relative; z-index: 2; width: 100%; max-width: 1240px; margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px;
   animation: fadeIn 1s ease both;
 }
-.lp-brand { display: flex; align-items: center; gap: 16px; }
 .lp-logo {
-  position: relative; flex-shrink: 0; width: 80px; height: 80px; border-radius: 50%;
+  position: relative; flex-shrink: 0; width: 84px; height: 84px; border-radius: 50%; padding: 4px;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
-  background: var(--ivory); color: var(--forest-800); font-size: 12px;
+  background: var(--ivory);
   box-shadow: 0 0 0 1.5px var(--gold-500), 0 0 0 5px rgba(207,174,98,.14), 0 10px 24px -8px rgba(0,0,0,.6);
 }
-.lp-logo.has-img { padding: 5px; }
 .lp-logo img { width: 100%; height: 100%; object-fit: contain; }
-.lp-brand-text { display: flex; flex-direction: column; gap: 2px; }
-.lp-org { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.3; color: var(--ivory); }
-.lp-ministry { font-size: 14px; line-height: 1.4; color: var(--ivory-60); }
+.lp-brand-text { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.lp-org { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.3; color: var(--ivory); }
+.lp-ministry { font-family: var(--display); font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; line-height: 1.4; color: var(--gold-300); }
 
 /* =========================================================
    Hero
@@ -352,10 +351,10 @@ p { margin: 0; }
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .lp { padding: 18px 18px 36px; }
-  .lp-brand { gap: 12px; }
-  .lp-logo { width: 56px; height: 56px; }
-  .lp-org { font-size: 20px; }
-  .lp-ministry { font-size: 12.5px; }
+  .lp-head { gap: 10px; }
+  .lp-logo { width: 52px; height: 52px; padding: 3px; }
+  .lp-org { font-size: 17px; }
+  .lp-ministry { font-size: 14.5px; }
   .lp-hero { padding-top: 34px; gap: 48px; }
   .lp-kicker { font-size: 14px; margin-bottom: 14px; }
   .lp-title { font-size: clamp(36px, 10.5vw, 46px); }
