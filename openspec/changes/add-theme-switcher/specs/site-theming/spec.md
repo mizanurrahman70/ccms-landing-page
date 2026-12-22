@@ -16,11 +16,11 @@ With no saved theme choice, the landing page SHALL render in the "বনান�
 - **AND** it is visually identical to the page before this change
 
 ### Requirement: Preset theme catalogue
-The picker SHALL offer exactly six preset themes, each with a Bengali name and a color preview swatch: বনানী (forest and gold, the default), নীলাম্বর (navy and gold), রক্তিম (maroon and gold), সাগর (teal), রাজকীয় (royal purple), and আইভরি (light ivory).
+The picker SHALL offer exactly twelve preset themes, each with a Bengali name and a color preview swatch: বনানী (forest and gold, the default), নীলাম্বর (navy and gold), রক্তিম (maroon and gold), সাগর (teal), রাজকীয় (royal purple), আইভরি (light ivory), রাত্রি (midnight and silver), গোধূলি (sunset), গোলাপ (rose), জলপাই (olive), আকাশ (light sky) and বেগুনি (light lavender).
 
 #### Scenario: Listing presets
 - **WHEN** the visitor opens the theme picker
-- **THEN** six preset options are shown, each with its Bengali name and a swatch of its colors
+- **THEN** twelve preset options are shown, each with its Bengali name and a swatch of its colors
 - **AND** the active theme is marked as selected
 
 ### Requirement: Switching themes
@@ -51,7 +51,7 @@ Every preset and every custom palette SHALL keep the body text at a contrast rat
 - **THEN** body text switches to a dark color with at least 4.5:1 contrast
 
 #### Scenario: Presets meet contrast
-- **WHEN** each of the six presets is applied in turn
+- **WHEN** each of the twelve presets is applied in turn
 - **THEN** body text contrast against the main background is at least 4.5:1 in every one
 
 ### Requirement: Persisted choice
@@ -80,7 +80,7 @@ The picker SHALL provide a reset control that restores the default theme and cle
 - **THEN** the page returns to the forest and gold theme, and a reload also shows the default theme
 
 ### Requirement: Accessible picker control
-The theme picker SHALL open from a labelled button in the bottom-right corner that does not cover the header, title, guest card or launch button. It SHALL be fully usable with the keyboard and close with Escape or an outside click.
+The theme picker SHALL open from a labelled button in the bottom-left corner that does not cover the header, title, guest card, launch button or footer address. It SHALL be fully usable with the keyboard and close with Escape or an outside click.
 
 #### Scenario: Keyboard use
 - **WHEN** the visitor tabs to the theme button and presses Enter
@@ -97,7 +97,7 @@ The theme picker SHALL be hidden and unfocusable while the launch animation play
 
 #### Scenario: On the showcase after the animation
 - **WHEN** the animation has finished and the app showcase is presented
-- **THEN** the theme button is visible and clickable in the bottom-right corner
+- **THEN** the theme button is visible and clickable in the bottom-left corner
 - **AND** Tab moves between the close button, the Play Store link and the theme button
 - **AND** pressing Escape with the theme panel open closes only the panel
 

@@ -6,8 +6,8 @@ The landing page has one fixed look: deep forest green with champagne gold. Ever
 
 ## What Changes
 
-- Add a **theme picker**: a small button in the bottom-right corner that opens a panel, labelled in Bengali like the rest of the page. It is hidden while the launch animation plays and is available again on the showcase page after it.
-- Ship **six preset theme templates**. The current forest-and-gold look stays as the default, and five more are added (for example navy and gold, maroon and gold, teal, royal purple, and a light ivory theme).
+- Add a **theme picker**: a small button in the bottom-left corner that opens a panel, labelled in Bengali like the rest of the page. It is hidden while the launch animation plays and is available again on the showcase page after it.
+- Ship **twelve preset theme templates**. The current forest-and-gold look stays as the default, and eleven more are added: navy and gold, maroon and gold, teal, royal purple, midnight and silver, sunset, rose, olive, and three light themes (ivory, sky and lavender).
 - Add a **custom color option**. The visitor picks a background color, an accent color and a highlight (metallic) color. The page builds a full palette from those three colors, keeping text readable.
 - **Remember the choice** in the browser. It is applied before the first paint on later visits, so the page never flashes the default theme first. A **reset** control goes back to the default.
 - Refactor the landing page and launch overlay styles so their colors come from theme tokens (CSS custom properties) instead of literal values. The canvas drawings (ambient motes, the launch animation and fireworks) follow the active theme too.

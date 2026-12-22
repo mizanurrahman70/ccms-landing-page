@@ -19,7 +19,13 @@
     { id: 'maroon', name: 'রক্তিম',   bg: '#1A0507', accent: '#A8323A', hi: '#D9B26A' },
     { id: 'teal',   name: 'সাগর',     bg: '#031516', accent: '#1E8C8C', hi: '#9FD8CB' },
     { id: 'royal',  name: 'রাজকীয়',  bg: '#0E0718', accent: '#6B3FA0', hi: '#D8B86E' },
-    { id: 'ivory',  name: 'আইভরি',    bg: '#FBF7EC', accent: '#1F7A4D', hi: '#A8873F' }
+    { id: 'ivory',  name: 'আইভরি',    bg: '#FBF7EC', accent: '#1F7A4D', hi: '#A8873F' },
+    { id: 'midnight', name: 'রাত্রি',   bg: '#07090E', accent: '#3E5C82', hi: '#C9D1DC' },
+    { id: 'sunset', name: 'গোধূলি',   bg: '#1A0B04', accent: '#C2601E', hi: '#F0C46A' },
+    { id: 'rose',   name: 'গোলাপ',    bg: '#1A0611', accent: '#B83D74', hi: '#EDB9CC' },
+    { id: 'olive',  name: 'জলপাই',    bg: '#0E1206', accent: '#6A8A2A', hi: '#D8C67C' },
+    { id: 'sky',    name: 'আকাশ',     bg: '#F1F6FB', accent: '#1F5FA8', hi: '#9A7A35' },
+    { id: 'lavender', name: 'বেগুনি', bg: '#F6F2FB', accent: '#5B3A9A', hi: '#9A7A35' }
   ];
   var DEFAULT = 'forest';
 

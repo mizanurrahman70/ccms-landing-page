@@ -33,7 +33,7 @@
 
 ## 6. Launch animation and showcase follow the theme
 
-- [x] 6.1 Move the picker to the bottom-right corner (panel aligned right, z-index above the overlay). Verify the button sits in the corner and the open panel stays on screen.
+- [x] 6.1 Move the picker to the bottom-left corner (panel aligned left, z-index above the overlay). Verify the button sits in the corner and the open panel stays on screen.
 - [x] 6.2 Tokenize `css/launch.css` outside the phone hardware. Add `--lx-*`, `--lx-btn*` and `--flash-*` defaults to `:root` and derive them in `theme-core.js`. Declare `--hi-text`/`--hi-metal` on `:root, .lx`. Verify with `grep` that only the logo plate and the QR white remain as literals.
 - [x] 6.3 Give light themes a dark stage. Emit `html[data-theme] .lx` blocks from `deriveStage()`, and apply custom palettes as a generated `<style>`. Verify that under ivory `.lx` has `--fg: 251 247 236`, and that a custom accent reaches `.lx`.
 - [x] 6.4 Add `canvasColor()` and route every forest-tuned color in `js/celebration.js` (constants, sprites, metal ramp, iris and per-frame mixes) and `js/fireworks.js` through it. Rebuild sprites and art on `themechange`. Verify that frozen frames (`?preview=launch&t=1.5|2.8|4.5`) under forest match the original pixel for pixel (≤ 3/255), and that royal and maroon frames show a recolored gateway, iris and stage.
@@ -41,7 +41,7 @@
 
 ## 7. Integration
 
-- [x] 7.1 Bump the `?v=` cache-busting strings for `styles.css`, `themes.css`, `launch.css`, `main.js`, `celebration.js`, `fireworks.js`, `theme-core.js` and `theme.js` in `index.html`, then run through all six presets, custom, reset and reload in Chrome and Firefox, plus one mobile viewport. Verify that every spec scenario in `specs/site-theming/spec.md` passes.
+- [x] 7.1 Bump the `?v=` cache-busting strings for `styles.css`, `themes.css`, `launch.css`, `main.js`, `celebration.js`, `fireworks.js`, `theme-core.js` and `theme.js` in `index.html`, then run through all twelve presets, custom, reset and reload in Chrome and Firefox, plus one mobile viewport. Verify that every spec scenario in `specs/site-theming/spec.md` passes.
 - [x] 7.2 Run `openspec validate add-theme-switcher --strict` and verify that it passes.
 
 ## Workflow follow-up

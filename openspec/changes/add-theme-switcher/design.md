@@ -41,6 +41,12 @@ The default theme lives in `:root`, with hand-tuned tokens. Each other preset is
 | teal | সাগর | #031516 | #1E8C8C | #9FD8CB |
 | royal | রাজকীয় | #0E0718 | #6B3FA0 | #D8B86E |
 | ivory | আইভরি (light) | #FBF7EC | #1F7A4D | #A8873F |
+| midnight | রাত্রি | #07090E | #3E5C82 | #C9D1DC |
+| sunset | গোধূলি | #1A0B04 | #C2601E | #F0C46A |
+| rose | গোলাপ | #1A0611 | #B83D74 | #EDB9CC |
+| olive | জলপাই | #0E1206 | #6A8A2A | #D8C67C |
+| sky | আকাশ (light) | #F1F6FB | #1F5FA8 | #9A7A35 |
+| lavender | বেগুনি (light) | #F6F2FB | #5B3A9A | #9A7A35 |
 
 The `PRESETS` list in `js/theme-core.js` (id, Bengali name, base colors) is the single catalogue. The picker draws its swatches from it, and the CSS is generated from it.
 
@@ -60,8 +66,8 @@ Storage key `ccms-theme`, JSON `{ "id": "navy" }` or `{ "id": "custom", "bg": "#
 - *Alternative*: apply from the deferred `js/theme.js`. Rejected because it causes a visible flash of the forest theme.
 
 ### 5. Picker UI
-The picker is built by `js/theme.js` (deferred) and appended to `<body>`, so `index.html` carries no picker markup. It is a round icon button fixed at the bottom-right corner (z-index 70, above the launch overlay), labelled `aria-label="থিম পরিবর্তন"`. The panel opens above it, aligned to the right. On ≤600px screens it shrinks to 44px. It opens a small panel (`role="dialog"`, `aria-label="থিম"`) holding:
-- the six presets, plus a seventh "নিজস্ব রং" option, as a `role="radiogroup"` of swatch buttons. It uses a roving tabindex; arrows, Home and End move and select, and Enter or Space select;
+The picker is built by `js/theme.js` (deferred) and appended to `<body>`, so `index.html` carries no picker markup. It is a round icon button fixed at the bottom-left corner (z-index 70, above the launch overlay), labelled `aria-label="থিম পরিবর্তন"`. The panel opens above it, aligned to the left. On wide screens the footer address is padded on the left so the button does not touch it; on narrow screens the footer gets extra bottom space. On ≤600px screens it shrinks to 44px. It opens a small panel (`role="dialog"`, `aria-label="থিম"`) holding:
+- the twelve presets, plus a thirteenth "নিজস্ব রং" option, as a `role="radiogroup"` of swatch buttons. It uses a roving tabindex; arrows, Home and End move and select, and Enter or Space select;
 - a custom section with three `<input type="color">` controls labelled পটভূমি / অ্যাকসেন্ট / হাইলাইট. Changing any of them selects the custom option;
 - a "ডিফল্টে ফিরুন" reset button.
 

@@ -1,6 +1,6 @@
 /* =========================================================
    Theme picker: a corner button that opens a small panel with
-   the six preset themes, a custom colour option and reset.
+   the twelve preset themes, a custom colour option and reset.
    Palette logic and the saved choice live in js/theme-core.js,
    which has already applied the saved theme in <head>.
    ========================================================= */

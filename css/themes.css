@@ -284,16 +284,382 @@ html[data-theme="ivory"] .lx {
   --flash-3: 203 166 84;
   --flash-glow: 231 202 139;
 }
+/* রাত্রি — body text 18.6:1, button label 9.0:1, badge 11.9:1 */
+html[data-theme="midnight"] {
+  --bg-950: 7 9 14;
+  --bg-900: 16 21 28;
+  --bg-mid: 10 14 21;
+  --bg-shade: 4 5 7;
+  --glass: 251 247 236;
+  --shade: 7 9 14;
+  --fg: 251 247 236;
+  --ac-300: 91 129 177;
+  --ac-500: 62 92 130;
+  --ac-600: 50 75 105;
+  --btn-1: 68 97 134;
+  --btn-2: 47 70 99;
+  --btn-3: 33 50 70;
+  --on-ac: 251 247 236;
+  --hi-50: 244 247 250;
+  --hi-200: 242 245 249;
+  --hi-300: 230 235 242;
+  --hi-400: 215 222 232;
+  --hi-450: 208 215 226;
+  --hi-500: 201 209 220;
+  --hi-550: 162 176 196;
+  --hi-600: 136 154 180;
+  --hi-650: 93 118 151;
+  --hi-700: 80 101 131;
+  --hi-pale: 232 237 244;
+  --on-hi: 16 21 28;
+  --vignette: 0.55;
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+  --glow: 1;
+  --lx-1: 11 14 21;
+  --lx-2: 7 9 14;
+  --lx-3: 3 4 7;
+  --lx-4: 25 32 49;
+  --lx-5: 16 21 32;
+  --lx-6: 9 12 18;
+  --lx-7: 6 7 11;
+  --lx-btn: 21 25 33;
+  --lx-btn-hover: 75 80 89;
+  --flash-1: 249 250 252;
+  --flash-2: 232 237 244;
+  --flash-3: 210 218 228;
+  --flash-glow: 226 232 240;
+}
+/* গোধূলি — body text 17.9:1, button label 6.1:1, badge 10.4:1 */
+html[data-theme="sunset"] {
+  --bg-950: 26 11 4;
+  --bg-900: 44 23 11;
+  --bg-mid: 36 16 6;
+  --bg-shade: 13 6 2;
+  --glass: 251 247 236;
+  --shade: 26 11 4;
+  --fg: 251 247 236;
+  --ac-300: 226 131 67;
+  --ac-500: 194 96 30;
+  --ac-600: 157 78 24;
+  --btn-1: 196 101 37;
+  --btn-2: 147 73 23;
+  --btn-3: 105 52 16;
+  --on-ac: 251 247 236;
+  --hi-50: 255 245 225;
+  --hi-200: 255 243 219;
+  --hi-300: 255 232 186;
+  --hi-400: 255 217 139;
+  --hi-450: 249 207 120;
+  --hi-500: 240 196 106;
+  --hi-550: 239 178 56;
+  --hi-600: 238 167 21;
+  --hi-650: 191 131 10;
+  --hi-700: 166 114 7;
+  --hi-pale: 255 235 193;
+  --on-hi: 44 23 11;
+  --vignette: 0.55;
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+  --glow: 1;
+  --lx-1: 27 12 5;
+  --lx-2: 17 8 3;
+  --lx-3: 9 4 2;
+  --lx-4: 63 28 11;
+  --lx-5: 41 18 7;
+  --lx-6: 23 10 4;
+  --lx-7: 14 6 3;
+  --lx-btn: 39 23 15;
+  --lx-btn-hover: 99 75 43;
+  --flash-1: 255 250 239;
+  --flash-2: 255 235 193;
+  --flash-3: 253 211 126;
+  --flash-glow: 255 228 173;
+}
+/* গোলাপ — body text 18.2:1, button label 7.4:1, badge 10.4:1 */
+html[data-theme="rose"] {
+  --bg-950: 26 6 17;
+  --bg-900: 43 15 30;
+  --bg-mid: 35 9 23;
+  --bg-shade: 13 3 9;
+  --glass: 251 247 236;
+  --shade: 26 6 17;
+  --fg: 251 247 236;
+  --ac-300: 205 104 149;
+  --ac-500: 184 61 116;
+  --ac-600: 149 49 94;
+  --btn-1: 186 67 120;
+  --btn-2: 140 46 88;
+  --btn-3: 99 33 63;
+  --on-ac: 251 247 236;
+  --hi-50: 255 239 245;
+  --hi-200: 255 236 243;
+  --hi-300: 253 220 232;
+  --hi-400: 247 200 217;
+  --hi-450: 242 192 210;
+  --hi-500: 237 185 204;
+  --hi-550: 226 133 167;
+  --hi-600: 219 98 142;
+  --hi-650: 202 42 101;
+  --hi-700: 176 35 87;
+  --hi-pale: 254 223 234;
+  --on-hi: 43 15 30;
+  --vignette: 0.55;
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+  --glow: 1;
+  --lx-1: 26 6 17;
+  --lx-2: 17 4 11;
+  --lx-3: 8 2 5;
+  --lx-4: 60 14 39;
+  --lx-5: 39 9 25;
+  --lx-6: 22 5 14;
+  --lx-7: 14 3 9;
+  --lx-btn: 38 17 28;
+  --lx-btn-hover: 97 67 81;
+  --flash-1: 255 246 249;
+  --flash-2: 254 223 234;
+  --flash-3: 244 195 213;
+  --flash-glow: 252 214 228;
+}
+/* জলপাই — body text 17.7:1, button label 5.8:1, badge 9.7:1 */
+html[data-theme="olive"] {
+  --bg-950: 14 18 6;
+  --bg-900: 26 32 14;
+  --bg-mid: 20 25 8;
+  --bg-shade: 7 9 3;
+  --glass: 251 247 236;
+  --shade: 14 18 6;
+  --fg: 251 247 236;
+  --ac-300: 152 196 63;
+  --ac-500: 106 138 42;
+  --ac-600: 86 112 34;
+  --btn-1: 110 142 48;
+  --btn-2: 81 105 32;
+  --btn-3: 57 75 23;
+  --on-ac: 251 247 236;
+  --hi-50: 254 248 225;
+  --hi-200: 254 247 219;
+  --hi-300: 249 237 190;
+  --hi-400: 236 220 153;
+  --hi-450: 226 209 137;
+  --hi-500: 216 198 124;
+  --hi-550: 207 182 82;
+  --hi-600: 201 172 54;
+  --hi-650: 158 134 40;
+  --hi-700: 137 117 33;
+  --hi-pale: 250 239 195;
+  --on-hi: 26 32 14;
+  --vignette: 0.55;
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+  --glow: 1;
+  --lx-1: 19 24 8;
+  --lx-2: 12 15 5;
+  --lx-3: 6 8 3;
+  --lx-4: 43 55 18;
+  --lx-5: 28 36 12;
+  --lx-6: 16 20 7;
+  --lx-7: 10 13 4;
+  --lx-btn: 30 35 19;
+  --lx-btn-hover: 86 84 50;
+  --flash-1: 255 252 238;
+  --flash-2: 250 239 195;
+  --flash-3: 230 213 144;
+  --flash-glow: 246 233 179;
+}
+/* আকাশ — body text 15.3:1, button label 8.6:1, badge 4.6:1 */
+html[data-theme="sky"] {
+  --bg-950: 241 246 251;
+  --bg-900: 248 251 253;
+  --bg-mid: 235 240 245;
+  --bg-shade: 169 172 176;
+  --glass: 255 255 255;
+  --shade: 29 31 31;
+  --fg: 29 31 31;
+  --ac-300: 55 131 218;
+  --ac-500: 31 95 168;
+  --ac-600: 25 77 136;
+  --btn-1: 38 100 171;
+  --btn-2: 24 72 128;
+  --btn-3: 17 51 91;
+  --on-ac: 251 247 236;
+  --hi-50: 43 33 11;
+  --hi-200: 49 37 13;
+  --hi-300: 77 59 22;
+  --hi-400: 116 91 37;
+  --hi-450: 136 107 45;
+  --hi-500: 154 122 53;
+  --hi-550: 192 149 56;
+  --hi-600: 206 163 69;
+  --hi-650: 222 183 99;
+  --hi-700: 229 193 115;
+  --hi-pale: 71 55 20;
+  --on-hi: 21 20 13;
+  --vignette: 0.18;
+  --grain-opacity: 0.035;
+  --grain-blend: multiply;
+  --glow: 0.55;
+  --lx-1: 6 15 26;
+  --lx-2: 4 10 16;
+  --lx-3: 2 5 8;
+  --lx-4: 15 36 59;
+  --lx-5: 10 23 38;
+  --lx-6: 5 13 22;
+  --lx-7: 3 8 13;
+  --lx-btn: 17 26 37;
+  --lx-btn-hover: 58 55 42;
+  --flash-1: 253 245 226;
+  --flash-2: 241 213 154;
+  --flash-3: 204 159 64;
+  --flash-glow: 233 199 126;
+}
+html[data-theme="sky"] .lx {
+  --bg-950: 5 12 19;
+  --bg-900: 12 24 36;
+  --bg-mid: 7 17 28;
+  --bg-shade: 3 6 10;
+  --glass: 251 247 236;
+  --shade: 5 12 19;
+  --fg: 251 247 236;
+  --ac-300: 55 131 218;
+  --ac-500: 31 95 168;
+  --ac-600: 25 77 136;
+  --btn-1: 38 100 171;
+  --btn-2: 24 72 128;
+  --btn-3: 17 51 91;
+  --on-ac: 251 247 236;
+  --hi-50: 251 236 205;
+  --hi-200: 249 232 194;
+  --hi-300: 239 209 144;
+  --hi-400: 214 172 81;
+  --hi-450: 193 150 56;
+  --hi-500: 154 122 53;
+  --hi-550: 133 104 43;
+  --hi-600: 118 92 37;
+  --hi-650: 92 72 28;
+  --hi-700: 80 62 23;
+  --hi-pale: 241 213 154;
+  --on-hi: 12 24 36;
+  --vignette: 0.55;
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+  --glow: 1;
+  --lx-1: 7 16 25;
+  --lx-2: 4 10 16;
+  --lx-3: 2 5 8;
+  --lx-4: 15 37 59;
+  --lx-5: 10 24 38;
+  --lx-6: 6 14 21;
+  --lx-7: 4 8 13;
+  --lx-btn: 17 27 37;
+  --lx-btn-hover: 58 56 42;
+  --flash-1: 253 245 226;
+  --flash-2: 241 213 154;
+  --flash-3: 204 159 64;
+  --flash-glow: 233 199 126;
+}
+/* বেগুনি — body text 15.1:1, button label 10.5:1, badge 4.6:1 */
+html[data-theme="lavender"] {
+  --bg-950: 246 242 251;
+  --bg-900: 251 249 253;
+  --bg-mid: 240 236 245;
+  --bg-shade: 172 169 176;
+  --glass: 255 255 255;
+  --shade: 29 30 31;
+  --fg: 29 30 31;
+  --ac-300: 126 90 193;
+  --ac-500: 91 58 154;
+  --ac-600: 74 47 125;
+  --btn-1: 96 64 157;
+  --btn-2: 69 44 117;
+  --btn-3: 49 31 83;
+  --on-ac: 251 247 236;
+  --hi-50: 43 33 11;
+  --hi-200: 49 37 13;
+  --hi-300: 77 59 22;
+  --hi-400: 116 91 37;
+  --hi-450: 136 107 45;
+  --hi-500: 154 122 53;
+  --hi-550: 192 149 56;
+  --hi-600: 206 163 69;
+  --hi-650: 222 183 99;
+  --hi-700: 229 193 115;
+  --hi-pale: 71 55 20;
+  --on-hi: 21 20 13;
+  --vignette: 0.18;
+  --grain-opacity: 0.035;
+  --grain-blend: multiply;
+  --glow: 0.55;
+  --lx-1: 14 9 23;
+  --lx-2: 9 6 15;
+  --lx-3: 4 3 7;
+  --lx-4: 32 20 54;
+  --lx-5: 21 13 35;
+  --lx-6: 12 7 20;
+  --lx-7: 7 5 12;
+  --lx-btn: 25 19 35;
+  --lx-btn-hover: 63 50 40;
+  --flash-1: 253 245 226;
+  --flash-2: 241 213 154;
+  --flash-3: 204 159 64;
+  --flash-glow: 233 199 126;
+}
+html[data-theme="lavender"] .lx {
+  --bg-950: 10 7 17;
+  --bg-900: 21 16 33;
+  --bg-mid: 15 10 25;
+  --bg-shade: 5 4 9;
+  --glass: 251 247 236;
+  --shade: 10 7 17;
+  --fg: 251 247 236;
+  --ac-300: 126 90 193;
+  --ac-500: 91 58 154;
+  --ac-600: 74 47 125;
+  --btn-1: 96 64 157;
+  --btn-2: 69 44 117;
+  --btn-3: 49 31 83;
+  --on-ac: 251 247 236;
+  --hi-50: 251 236 205;
+  --hi-200: 249 232 194;
+  --hi-300: 239 209 144;
+  --hi-400: 214 172 81;
+  --hi-450: 193 150 56;
+  --hi-500: 154 122 53;
+  --hi-550: 133 104 43;
+  --hi-600: 118 92 37;
+  --hi-650: 92 72 28;
+  --hi-700: 80 62 23;
+  --hi-pale: 241 213 154;
+  --on-hi: 21 16 33;
+  --vignette: 0.55;
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+  --glow: 1;
+  --lx-1: 13 9 23;
+  --lx-2: 9 6 14;
+  --lx-3: 4 3 7;
+  --lx-4: 31 22 52;
+  --lx-5: 20 14 34;
+  --lx-6: 11 8 19;
+  --lx-7: 7 5 12;
+  --lx-btn: 24 20 34;
+  --lx-btn-hover: 63 51 40;
+  --flash-1: 253 245 226;
+  --flash-2: 241 213 154;
+  --flash-3: 204 159 64;
+  --flash-glow: 233 199 126;
+}
 /* ---- generated: end ---- */
 
 /* ---- hand-written ---- */
 
 /* =========================================================
    Theme picker (built by js/theme.js): a round button in the
-   bottom-right corner and a panel that opens above it. It sits above the
+   bottom-left corner and a panel that opens above it. It sits above the
    launch overlay (z-index 60) so it can be used on the showcase page.
    ========================================================= */
-.tp { position: fixed; right: clamp(12px, 2vw, 24px); bottom: clamp(12px, 2vw, 24px); z-index: 70; font-family: var(--text); }
+.tp { position: fixed; left: clamp(12px, 2vw, 24px); bottom: clamp(12px, 2vw, 24px); z-index: 70; font-family: var(--text); }
 .tp[hidden] { display: none; }
 .tp-btn {
   width: 48px; height: 48px; border-radius: 50%; cursor: pointer; padding: 0;
@@ -304,13 +670,13 @@ html[data-theme="ivory"] .lx {
   transition: transform .3s var(--ease-out), border-color .3s ease, opacity .3s ease;
   opacity: .78; -webkit-tap-highlight-color: transparent;
 }
-.tp-btn:hover, .tp-btn[aria-expanded="true"] { opacity: 1; transform: rotate(12deg); border-color: rgb(var(--hi-400) / .7); }
+.tp-btn:hover, .tp-btn[aria-expanded="true"] { opacity: 1; transform: rotate(-12deg); border-color: rgb(var(--hi-400) / .7); }
 .tp-btn:focus-visible, .tp-opt:focus-visible, .tp-reset:focus-visible, .tp-color:focus-visible {
   outline: 2px solid rgb(var(--hi-300)); outline-offset: 3px;
 }
 
 .tp-panel {
-  position: absolute; right: 0; bottom: calc(100% + 12px); width: 312px; max-width: calc(100vw - 24px);
+  position: absolute; left: 0; bottom: calc(100% + 12px); width: 312px; max-width: calc(100vw - 24px);
   max-height: calc(100svh - 96px); overflow-y: auto;
   padding: 18px 16px 16px; border-radius: 20px; color: rgb(var(--fg));
   background: rgb(var(--bg-900) / .94); border: 1px solid rgb(var(--hi-400) / .3);
@@ -366,6 +732,9 @@ html[data-theme="ivory"] .lx {
 @media (max-width: 600px) {
   .tp-btn { width: 44px; height: 44px; }
 }
+/* keep the footer address clear of the bottom-left button */
+@media (min-width: 641px) { .lp-foot { padding-left: 48px; } }
+@media (max-width: 640px) { .lp-foot { padding-bottom: 60px; } }
 @media (prefers-reduced-motion: reduce) {
   .tp-btn, .tp-panel { transition: none; animation: none; }
 }
