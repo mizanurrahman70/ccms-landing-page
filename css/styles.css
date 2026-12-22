@@ -172,7 +172,7 @@ p { margin: 0; }
 /* =========================================================
    Header (identity)
    ========================================================= */
-/* DNCRP logo | centred name + ministry | Government of Bangladesh logo */
+/* Government of Bangladesh logo | centred name + ministry | DNCRP logo */
 .lp-head {
   position: relative; z-index: 2; width: 100%; max-width: 1240px; margin: 0 auto;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px;
