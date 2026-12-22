@@ -64,7 +64,12 @@
   var live = false;   // false while rendering a frozen preview frame
 
   var SANS = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
-  var GOLD = '227,190,112', PALE = '255,243,214', MINT = '112,206,154';
+  /* Colours are tuned for the forest theme; TC() moves one into the active theme
+     (js/theme-core.js). themeColors() refreshes everything derived from them. */
+  var TC = function (c) { return window.CCMSTheme ? window.CCMSTheme.canvasColor(c) : c; };
+  var GOLD, PALE, MINT;
+  function themeColors() { GOLD = TC('227,190,112'); PALE = TC('255,243,214'); MINT = TC('112,206,154'); }
+  themeColors();
 
   /* ---------- App logo (CCMS) — falls back to the DNCRP logo ---------- */
   if (logoEl) {
@@ -115,6 +120,7 @@
   var FX = {};
 
   function glowSprite(size, rgb, power) {   // smooth falloff, no visible edge
+    rgb = TC(rgb);
     var cv = makeCanvas(size), c = cv.getContext('2d'), h = size / 2, g = c.createRadialGradient(h, h, 0, h, h, h);
     for (var i = 0; i <= 12; i++) g.addColorStop(i / 12, rgba(rgb, Math.pow(1 - i / 12, power)));
     c.fillStyle = g; c.fillRect(0, 0, size, size);
@@ -123,6 +129,7 @@
 
   // natural light shafts: smooth periodic noise around the circle
   function shaftSprite(size, seed, kMin, kMax, sharp, rgb, falloff) {
+    rgb = TC(rgb);
     var N = 2048, tab = new Float32Array(N), r = makeRng(seed), i, j, lo = 1e9, hi = -1e9;
     for (j = 0; j < 26; j++) {
       var k = Math.round(lerp(kMin, kMax, j / 25)), ph = r() * TAU, w = 0.4 + r();
@@ -182,15 +189,19 @@
      ========================================================= */
   var EDGE = 0.985;   // ring radius inside its sprite, leaves room for antialiasing
   var RAMP = [[0, 24, 15, 5], [0.22, 84, 56, 20], [0.45, 158, 116, 48], [0.68, 218, 176, 92], [0.86, 248, 222, 156], [1, 255, 249, 228]];
-  var RAMP_LUT = (function () {
+  var RAMP_LUT, SPEC;
+  function buildLut() {
+    var ramp = RAMP.map(function (r) { return [r[0]].concat(TC(r.slice(1).join(',')).split(',').map(Number)); });
+    SPEC = TC('255,240,200').split(',').map(Number);
     var lut = new Uint8Array(257 * 3), i, n = 1;
     for (i = 0; i <= 256; i++) {
       while (i / 256 > RAMP[n][0]) n++;
-      var a = RAMP[n - 1], b = RAMP[n], k = (i / 256 - a[0]) / (b[0] - a[0]);
+      var a = ramp[n - 1], b = ramp[n], k = (i / 256 - a[0]) / (b[0] - a[0]);
       for (var c = 0; c < 3; c++) lut[i * 3 + c] = Math.round(lerp(a[c + 1], b[c + 1], k));
     }
-    return lut;
-  })();
+    RAMP_LUT = lut;
+  }
+  buildLut();
   function metal(px, r0, r1, ch) {
     px = Math.round(px);
     var base = makeCanvas(px), spec = makeCanvas(px), side = makeCanvas(px);
@@ -219,12 +230,12 @@
         var li = (clamp(v, 0, 1) * 256 | 0) * 3, a = 255 * cover;
         d[o] = RAMP_LUT[li]; d[o + 1] = RAMP_LUT[li + 1]; d[o + 2] = RAMP_LUT[li + 2]; d[o + 3] = a;
         var sp = cx > 0 ? Math.pow(cx, 70) : 0.55 * Math.pow(-cx, 40);
-        if (sp > 0.004) { e[o] = 255; e[o + 1] = 240; e[o + 2] = 200; e[o + 3] = a * sp * (edge ? 1 : 0.62); }
+        if (sp > 0.004) { e[o] = SPEC[0]; e[o + 1] = SPEC[1]; e[o + 2] = SPEC[2]; e[o + 3] = a * sp * (edge ? 1 : 0.62); }
       }
     }
     bc.putImageData(im, 0, 0); sc.putImageData(sm, 0, 0);
     var dc = side.getContext('2d');
-    dc.drawImage(base, 0, 0); dc.globalCompositeOperation = 'source-atop'; dc.fillStyle = 'rgba(22,13,3,.7)'; dc.fillRect(0, 0, px, px);
+    dc.drawImage(base, 0, 0); dc.globalCompositeOperation = 'source-atop'; dc.fillStyle = rgba(TC('22,13,3'), 0.7); dc.fillRect(0, 0, px, px);
     return { base: base, spec: spec, side: side };
   }
 
@@ -392,19 +403,19 @@
       // emerald-anodised metal; each panel catches the key light at its own angle
       var dir = q0 + Math.PI / N, lit = Math.pow(0.5 + 0.5 * Math.cos(dir + 2.2), 1.6), ox = Math.cos(dir - 1.1) * D * 0.5, oy = Math.sin(dir - 1.1) * D * 0.5;
       var mx = Math.cos(dir) * D * 0.6, my = Math.sin(dir) * D * 0.6, g = gx.createLinearGradient(mx - ox, my - oy, mx + ox, my + oy);
-      g.addColorStop(0, 'rgb(' + mix([4, 18, 12], [13, 50, 34], lit) + ')');
-      g.addColorStop(0.55, 'rgb(' + mix([9, 36, 25], [34, 98, 68], lit) + ')');
-      g.addColorStop(1, 'rgb(' + mix([5, 22, 15], [16, 58, 40], lit) + ')');
+      g.addColorStop(0, 'rgb(' + TC(mix([4, 18, 12], [13, 50, 34], lit)) + ')');
+      g.addColorStop(0.55, 'rgb(' + TC(mix([9, 36, 25], [34, 98, 68], lit)) + ')');
+      g.addColorStop(1, 'rgb(' + TC(mix([5, 22, 15], [16, 58, 40], lit)) + ')');
       gx.fillStyle = g; gx.fill(); gx.clip();
       // soft shadow from the panel lying over this one
-      gx.strokeStyle = 'rgba(0,6,3,.2)';
+      gx.strokeStyle = rgba(TC('0,6,3'), 0.2);
       [22, 14, 7].forEach(function (w) { gx.lineWidth = w * S; gx.beginPath(); gx.arc(bx, by, rho, b0, b1, false); gx.stroke(); });
       // engraved inlay lines that follow the edge, then the gold edge itself
       gx.lineWidth = Math.max(0.6, 0.9 * S);
       gx.strokeStyle = rgba(GOLD, 0.2 + 0.12 * lit); gx.beginPath(); gx.arc(ax, ay, rho + 11 * S, a0 - 0.5, a1 + 0.3, false); gx.stroke();
       gx.strokeStyle = rgba(MINT, 0.13); gx.beginPath(); gx.arc(ax, ay, rho + 17 * S, a0 - 0.5, a1 + 0.3, false); gx.stroke();
       gx.lineWidth = Math.max(1.4, 3.6 * S);
-      gx.strokeStyle = 'rgb(' + mix([112, 78, 30], [255, 226, 158], clamp(0.2 + 0.7 * lit + warm * 0.5, 0, 1)) + ')';
+      gx.strokeStyle = 'rgb(' + TC(mix([112, 78, 30], [255, 226, 158], clamp(0.2 + 0.7 * lit + warm * 0.5, 0, 1))) + ')';
       gx.beginPath(); gx.arc(ax, ay, rho, a0, a1, false); gx.stroke();
       gx.restore();
     }
@@ -417,7 +428,7 @@
     gx.save();
     gx.beginPath(); gx.arc(0, 0, D, 0, TAU); gx.clip();
     var g = gx.createRadialGradient(0, 0, 0, 0, 0, D);
-    g.addColorStop(0, '#FFF3D0'); g.addColorStop(0.16, '#F3CC7C'); g.addColorStop(0.4, '#A5732A'); g.addColorStop(0.72, '#3C2A10'); g.addColorStop(1, '#0A140C');
+    g.addColorStop(0, TC('#FFF3D0')); g.addColorStop(0.16, TC('#F3CC7C')); g.addColorStop(0.4, TC('#A5732A')); g.addColorStop(0.72, TC('#3C2A10')); g.addColorStop(1, TC('#0A140C'));
     gx.globalAlpha = lift; gx.fillStyle = g; gx.fillRect(-D, -D, D * 2, D * 2); gx.globalAlpha = 1;
     gx.globalCompositeOperation = 'lighter';
     // light-streaked walls: layers of the same texture growing past the viewer in an endless loop
@@ -430,7 +441,7 @@
     // structural ribs receding in true perspective
     for (i = 0; i < 6; i++) {
       var z = i + 1 - frac(t * 1.1), r = D / (0.72 + z * 0.62);
-      gx.strokeStyle = rgba('255,226,160', lift * 0.34 / (0.6 + z * 0.4)); gx.lineWidth = Math.max(0.6, 5 * S / (0.7 + z));
+      gx.strokeStyle = rgba(TC('255,226,160'), lift * 0.34 / (0.6 + z * 0.4)); gx.lineWidth = Math.max(0.6, 5 * S / (0.7 + z));
       gx.beginPath(); gx.arc(0, 0, r, 0, TAU); gx.stroke();
     }
     spr(gx, FX.gold, 0, 0, D * (0.7 + 0.5 * boost), 0.9 * lift);
@@ -451,7 +462,7 @@
     gx.globalCompositeOperation = 'lighter'; spr(gx, FX.gold, 0, 0, L * 2.05, glow * a); gx.globalCompositeOperation = 'source-over';
     gx.save();
     gx.beginPath(); gx.rect(-half * 1.3, -half * 1.3, half * 2.6, y + half * 1.3); gx.clip();
-    gx.save(); gx.globalAlpha = 0.5 * a; gx.fillStyle = '#020a06';   // contact shadow on the panels
+    gx.save(); gx.globalAlpha = 0.5 * a; gx.fillStyle = TC('#020A06');   // contact shadow on the panels
     for (var i = 0; i < 4; i++) { gx.globalAlpha = 0.16 * a; gx.beginPath(); gx.arc(3 * S, 7 * S, L * (1.1 + i * 0.022), 0, TAU); gx.fill(); }
     gx.restore();
     spr(gx, logoCv, 0, 0, L, a);
@@ -487,7 +498,7 @@
     // dark glass body behind the rings, then the opening
     tilted(gx, -0.6, 0.95 * l3, -0.35, t, function () {
       var g = gx.createRadialGradient(0, 0, G.D * 0.94, 0, 0, R * 0.95);
-      g.addColorStop(0, rgba('2,10,7', 0.96 * a)); g.addColorStop(0.5, rgba('8,34,24', 0.94 * a)); g.addColorStop(1, rgba('3,14,10', 0.96 * a));
+      g.addColorStop(0, rgba(TC('2,10,7'), 0.96 * a)); g.addColorStop(0.5, rgba(TC('8,34,24'), 0.94 * a)); g.addColorStop(1, rgba(TC('3,14,10'), 0.96 * a));
       gx.fillStyle = g; gx.beginPath(); gx.arc(0, 0, R * 0.95, 0, TAU); if (t >= T.OPEN0) gx.arc(0, 0, G.D, 0, TAU, true); gx.fill();
       if (t >= T.OPEN0) drawTunnel(t, open);
       var close = 1 - easeInOut(seg(t, T.IRIS0, T.IRIS1)), ap = t >= T.OPEN0 ? open : close;
@@ -501,13 +512,13 @@
     metalRing(t, ART.segs, R * 0.862, a, 1.35, -1.25 * l2, 0, -0.7 + t * 0.9, 0.7 + 0.3 * power);
     tilted(gx, 1.35, -1.25 * l2, 0, t, function () {
       gx.rotate(-spin * 1.5);
-      gx.globalAlpha = a; gx.lineWidth = R * 0.066; gx.strokeStyle = '#04120C'; gx.beginPath();
+      gx.globalAlpha = a; gx.lineWidth = R * 0.066; gx.strokeStyle = TC('#04120C'); gx.beginPath();
       for (i = 0; i < 6; i++) { var g0 = i * TAU / 6, gw = i % 2 ? 0.05 : 0.2; gx.moveTo(Math.cos(g0) * R * 0.831, Math.sin(g0) * R * 0.831); gx.arc(0, 0, R * 0.831, g0, g0 + gw); }
       gx.stroke();
       // data points inside the wide gaps, switching on and off in a running pattern
       for (i = 0; i < 18; i++) {
         var da = ((i / 6 | 0) * 2) * TAU / 6 + 0.033 + (i % 6) * 0.027, on = frac(Math.sin((i * 7 + Math.floor(t * 5 + i * 0.37)) * 12.9898) * 43758.5453) > 0.45;
-        gx.fillStyle = rgba(on ? '150,236,188' : MINT, (on ? 0.95 : 0.25) * a);
+        gx.fillStyle = rgba(on ? TC('150,236,188') : MINT, (on ? 0.95 : 0.25) * a);
         gx.beginPath(); gx.arc(Math.cos(da) * R * 0.831, Math.sin(da) * R * 0.831, R * 0.0062, 0, TAU); gx.fill();
       }
       gx.globalAlpha = 1;
@@ -633,7 +644,7 @@
     ctx.font = '600 ' + size + 'px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var w = ctx.measureText(name).width;
     if (w > max) ctx.font = '600 ' + size * max / w + 'px ' + SANS;
-    ctx.fillStyle = rgba('247,228,184', a);
+    ctx.fillStyle = rgba(TC('247,228,184'), a);
     ctx.fillText(name, G.C.x, Math.min(H - size * 1.2, G.C.y + G.R * 1.33) + (1 - a) * 6);
   }
 
@@ -653,7 +664,7 @@
       var p = phoneAt(t);
       for (i = 5; i > 0; i--) {   // zoom-blur echoes just outside the phone's edges
         var f = phoneAt(t + 0.011 * i).s / p.s, w = PH.w * p.s * Math.max(1, f) + i * 3, h = PH.h * p.s * Math.max(1, f) + i * 3, r = w * 0.17;
-        ctx.fillStyle = rgba('255,238,204', 0.07 * rush);
+        ctx.fillStyle = rgba(TC('255,238,204'), 0.07 * rush);
         ctx.beginPath(); roundRect(ctx, C.x - w / 2, C.y - h / 2, w, h, r); ctx.fill();
       }
     }
@@ -666,7 +677,7 @@
       if (q < 1) {
         var rad = R * (1.05 + 2.1 * easeOutCubic(q));
         for (i = 0; i < 3; i++) {
-          ctx.strokeStyle = rgba('246,212,140', 0.2 * Math.pow(1 - q, 2)); ctx.lineWidth = R * [0.16, 0.07, 0.012][i] * (1 - q * 0.6);
+          ctx.strokeStyle = rgba(TC('246,212,140'), 0.2 * Math.pow(1 - q, 2)); ctx.lineWidth = R * [0.16, 0.07, 0.012][i] * (1 - q * 0.6);
           ctx.beginPath(); ctx.arc(C.x, C.y, rad, 0, TAU); ctx.stroke();
         }
       }
@@ -937,6 +948,13 @@
   });
 
   closeBtn.addEventListener('click', close);
+
+  document.addEventListener('themechange', function () {
+    themeColors(); buildLut();
+    ['glows', 'bokeh', 'shaftA', 'shaftB', 'fibre'].forEach(function (k) { delete FX[k]; });
+    ART = null;
+    if (overlay.hidden) prewarm();   // rebuilt while idle; layout() finishes it otherwise
+  });
   window.addEventListener('resize', function () {
     if (overlay.hidden || !G) return;
     if (simT <= 0 || simT >= T.END || settled && !running) return;   // the stylesheet handles the settled layout
@@ -947,10 +965,12 @@
 
   document.addEventListener('keydown', function (e) {
     if (overlay.hidden) return;
-    if (e.key === 'Escape') { close(); return; }
-    if (e.key === 'Tab') { // keep focus inside the dialog: close button ↔ Play Store link
+    if (e.key === 'Escape') { if (!e.defaultPrevented) close(); return; }   // the theme panel handles its own Escape first
+    if (e.key === 'Tab') { // keep focus inside the dialog: close button → Play Store link → theme picker
       e.preventDefault();
-      var items = [closeBtn, document.getElementById('dlPlay')].filter(Boolean);
+      var tp = document.querySelector('.tp:not([hidden])');
+      var items = [closeBtn, document.getElementById('dlPlay')].concat(tp ? Array.prototype.filter.call(
+        tp.querySelectorAll('button, input'), function (el) { return el.tabIndex >= 0 && el.offsetParent !== null; }) : []).filter(Boolean);
       var i = items.indexOf(document.activeElement);
       items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
     }

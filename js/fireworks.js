@@ -26,6 +26,8 @@
   var GOLD = ['#D9A21B', '#C9A23A', '#E8B931'];
   var PALETTE = ['#D9A21B', '#E8B931', '#C9A23A', '#2F8F5A', '#1C7C4A', '#4B925D', '#E03A3E'];
   var TYPES = ['peony', 'peony', 'ring', 'willow', 'crackle'];
+  /* move a forest-theme colour into the active theme (js/theme-core.js); the red stays red */
+  var TC = function (c) { return window.CCMSTheme ? window.CCMSTheme.canvasColor(c) : c; };
   var W = 0, H = 0, DPR = 1;
   var rockets = [], sparks = [], flashes = [], pieces = [];
   var raf = 0, last = 0, timers = [], pending = 0, active = false;
@@ -430,18 +432,18 @@
     x = x == null ? rand(W * 0.15, W * 0.85) : x;
     targetY = targetY == null ? rand(H * 0.15, H * 0.45) : targetY;
     var g = 0.12, dist = H - targetY, vy = -Math.sqrt(2 * g * dist);
-    rockets.push({ x: x, y: H + 10, vx: rand(-0.6, 0.6), vy: vy, g: g, color: pick(PALETTE), type: pick(TYPES) });
+    rockets.push({ x: x, y: H + 10, vx: rand(-0.6, 0.6), vy: vy, g: g, color: TC(pick(PALETTE)), type: pick(TYPES) });
     sndLift(x, Math.max(0.3, (-vy / g) * 0.01667));   // flight time, in seconds
   }
 
   // burst a shell directly in the sky, with no rise (used for the opening salvo)
   function burstAt(x, y, type) {
-    explode({ x: x, y: y, color: pick(PALETTE), type: type || pick(TYPES) });
+    explode({ x: x, y: y, color: TC(pick(PALETTE)), type: type || pick(TYPES) });
   }
 
   function explode(r) {
     var type = r.type, n, i, a, sp;
-    var c1 = r.color, c2 = pick(PALETTE);
+    var c1 = r.color, c2 = TC(pick(PALETTE));
     flashes.push({ x: r.x, y: r.y, life: 1, size: type === 'willow' ? 130 : 100 });
     sndBurst(r.x, type === 'willow' || type === 'peony' ? rand(0.95, 1.15) : rand(0.7, 0.9));
     if (type === 'ring') {
@@ -455,7 +457,7 @@
       n = 90;
       for (i = 0; i < n; i++) {
         a = rand(0, Math.PI * 2); sp = rand(0.8, 3.6);
-        addSpark(r.x, r.y, Math.cos(a) * sp, Math.sin(a) * sp, pick(GOLD), 0.0075, 0.975, 0.035);
+        addSpark(r.x, r.y, Math.cos(a) * sp, Math.sin(a) * sp, TC(pick(GOLD)), 0.0075, 0.975, 0.035);
       }
       sndSizzle(r.x, 1.8);
     } else {
@@ -488,9 +490,9 @@
       r = rockets[i];
       var px = r.x, py = r.y;
       r.x += r.vx * dt; r.y += r.vy * dt; r.vy += r.g * dt;
-      sctx.strokeStyle = 'rgba(201,162,58,0.9)'; sctx.lineWidth = 2;
+      sctx.strokeStyle = 'rgba(' + TC('201,162,58') + ',0.9)'; sctx.lineWidth = 2;
       sctx.beginPath(); sctx.moveTo(px, py); sctx.lineTo(r.x, r.y); sctx.stroke();
-      if (Math.random() < 0.5) addSpark(r.x, r.y, rand(-0.4, 0.4), rand(0.5, 1.2), '#D9A21B', 0.05, 0.96, 0.02);
+      if (Math.random() < 0.5) addSpark(r.x, r.y, rand(-0.4, 0.4), rand(0.5, 1.2), TC('#D9A21B'), 0.05, 0.96, 0.02);
       if (r.vy >= -0.4) { explode(r); rockets.splice(i, 1); }
     }
     for (i = sparks.length - 1; i >= 0; i--) {
@@ -509,8 +511,8 @@
     for (i = flashes.length - 1; i >= 0; i--) {
       f = flashes[i];
       var grd = sctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.size);
-      grd.addColorStop(0, 'rgba(242,210,122,' + (0.3 * f.life) + ')');
-      grd.addColorStop(1, 'rgba(242,210,122,0)');
+      grd.addColorStop(0, 'rgba(' + TC('242,210,122') + ',' + (0.3 * f.life) + ')');
+      grd.addColorStop(1, 'rgba(' + TC('242,210,122') + ',0)');
       sctx.fillStyle = grd;
       sctx.fillRect(f.x - f.size, f.y - f.size, f.size * 2, f.size * 2);
       f.life -= 0.08 * dt;
@@ -523,7 +525,7 @@
   function addPiece(x, y, vx, vy) {
     if (pieces.length > 400) return;
     pieces.push({ x: x, y: y, vx: vx, vy: vy, w: rand(7, 12), h: rand(10, 18), rot: rand(0, 6.28), vr: rand(-0.15, 0.15),
-      flip: rand(0, 6.28), vf: rand(0.08, 0.2), sway: rand(0, 6.28), color: pick(PALETTE), round: Math.random() < 0.2 });
+      flip: rand(0, 6.28), vf: rand(0.08, 0.2), sway: rand(0, 6.28), color: TC(pick(PALETTE)), round: Math.random() < 0.2 });
   }
   function cannon(fromLeft, count) {
     for (var i = 0; i < count; i++) {

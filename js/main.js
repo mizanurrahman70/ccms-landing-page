@@ -39,7 +39,17 @@
   if (dust && dust.getContext && !calm) {
     var ctx = dust.getContext('2d'), W = 0, H = 0, motes = [];
     var mouse = { x: -9999, y: -9999 };
-    var COLORS = ['243,226,179', '227,200,135', '207,174,98', '77,190,134'];
+    /* mote colours follow the theme: highlight steps and the accent (css/styles.css tokens) */
+    var COLORS, LINE;
+    var readColors = function () {
+      var cs = getComputedStyle(document.documentElement);
+      var tok = function (n, fb) { var v = cs.getPropertyValue(n).trim(); return v ? v.split(/\s+/).join(',') : fb; };
+      COLORS = [tok('--hi-300', '243,226,179'), tok('--hi-400', '227,200,135'), tok('--hi-500', '207,174,98'), tok('--ac-300', '77,190,134')];
+      LINE = tok('--hi-400', '227,200,135');
+      for (var q = 0; q < motes.length; q++) motes[q].c = COLORS[(Math.random() * COLORS.length) | 0];
+    };
+    readColors();
+    document.addEventListener('themechange', readColors);
     var LINK = 130;
     var size = function () {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -76,7 +86,7 @@
           if (Math.abs(dx) > LINK || Math.abs(dy) > LINK) continue;
           d = Math.sqrt(dx * dx + dy * dy);
           if (d < LINK) {
-            ctx.strokeStyle = 'rgba(227,200,135,' + (0.07 * (1 - d / LINK)) + ')';
+            ctx.strokeStyle = 'rgba(' + LINE + ',' + (0.07 * (1 - d / LINK)) + ')';
             ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(n.x, n.y); ctx.stroke();
           }
         }
