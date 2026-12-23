@@ -753,3 +753,16 @@ p { margin: 0; }
   .lp-kicker { font-size: clamp(27px, 7.9vw, 35px); }
   .guest-role { font-size: 23px; }
 }
+
+/* Title on one line: সিসিএমএস মোবাইল অ্যাপ (the copy column takes more of the row for it) */
+@media (min-width: 861px) {
+  .lp-hero { grid-template-columns: minmax(0, 1.45fr) minmax(0, .55fr); }
+  .lp-title { white-space: nowrap; }
+  .lp-title span, .lp-title .accent { display: inline; }
+}
+
+/* Guest card (শুভ উদ্বোধন করবেন): a clear gold border, firmer than a hairline but not heavy */
+.guest--inline::before {
+  padding: 1.5px;
+  background: linear-gradient(180deg, rgb(var(--hi-400) / .9), rgb(var(--hi-500) / .75) 50%, rgb(var(--hi-400) / .9));
+}

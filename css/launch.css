@@ -442,3 +442,35 @@ html[data-tone="light"] .lx.is-showcase .lx-close {
 .dl-title { font-size: 22px; }
 .dl-sub { font-size: 15.5px; }
 .dl-qr { width: 132px; height: 132px; }
+
+/* =========================================================
+   Wide screens (projector / TV): the download box gets its own column on the right
+   The stage has room to spare beside the introduction, so the QR code stands
+   apart and large enough to scan from the seats, with its title above it.
+   It stays inside .show-copy, so js/fit.js scales it with the rest.
+   ========================================================= */
+@media (min-width: 1280px) and (min-height: 600px) {
+  .show-grid { max-width: none; grid-template-columns: auto auto; gap: clamp(56px, 5vw, 104px); padding-left: 32px; padding-right: 32px; }
+  .show-copy {
+    display: grid; max-width: none; align-items: start;
+    grid-template-columns: 640px 380px; column-gap: 56px;   /* fixed: the zoom from js/fit.js scales both */
+  }
+  .show-copy > * { grid-column: 1; justify-self: start; }
+  .show-copy > .show-features { justify-self: stretch; }
+  .show-copy > .show-dl { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+
+  .show-dl {
+    flex-direction: column; align-items: center; gap: 0; margin: 0; width: 100%;
+    padding: 26px 30px 28px; border-radius: 26px; text-align: center;
+  }
+  .dl-text { display: contents; }   /* title above the code, hint and link below it */
+  .dl-title { order: 0; font-size: 26px; line-height: 1.4; }
+  .dl-qr { order: 1; width: 270px; height: 270px; padding: 14px; margin-top: 18px; border-radius: 20px; }
+  .dl-sub { order: 2; margin-top: 16px; font-size: 17px; font-weight: 500; }
+  .dl-play { order: 3; margin-top: 16px; padding: 11px 20px 11px 16px; font-size: 16px; }
+}
+/* the larger-screen blocks above set the old single column: keep the three columns */
+@media (min-width: 1280px) and (min-height: 1000px) {
+  .show-grid { max-width: none; grid-template-columns: auto auto; }
+  .show-copy { zoom: normal; }   /* js/fit.js sets the scale */
+}
