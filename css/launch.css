@@ -474,3 +474,68 @@ html[data-tone="light"] .lx.is-showcase .lx-close {
   .show-grid { max-width: none; grid-template-columns: auto auto; }
   .show-copy { zoom: normal; }   /* js/fit.js sets the scale */
 }
+
+/* =========================================================
+   Read from the back of the hall
+   The showcase is projected on a small screen at the far end of a long conference
+   table. Fewer words, set much larger, in full-strength ink: the long paragraph is
+   dropped on the projector layout (the title and the four features say it), the
+   phone gives up some width to the text, and js/fit.js then scales the whole
+   group as large as the screen allows.
+   ========================================================= */
+@media (min-width: 761px) and (min-height: 480px) {
+  .lx-show { --ph-h: min(600px, 70vh); }
+  .show-desc { display: none; }
+
+  .show-hello { margin-bottom: 20px; gap: 12px 22px; }
+  .hello-ribbon { font-size: 30px; padding: 8px 38px 11px; }
+  .hello-date { font-size: 24px; color: rgb(var(--fg)); }
+  .hello-date svg { width: 22px; height: 22px; }
+  .show-label { font-size: 27px; font-weight: 700; color: rgb(var(--fg)); gap: 14px; padding-right: 28px; }
+  .show-logo { width: 58px; height: 58px; }
+  .show-title { margin-top: 22px; font-size: 52px; line-height: 1.28; }
+
+  .show-features { margin-top: 26px; border-top-width: 2px; }
+  .show-features li { gap: 20px; padding: 14px 4px; border-bottom-width: 2px; }
+  .ft-icon { width: 56px; height: 56px; }
+  .ft-icon svg { width: 28px; height: 28px; }
+  .ft-text { font-size: 27px; font-weight: 600; line-height: 1.4; color: rgb(var(--fg)); }
+
+  .show-dl { margin-top: 26px; }
+  .dl-title { font-size: 28px; }
+  .dl-sub { font-size: 20px; font-weight: 600; color: rgb(var(--fg) / .88); }
+  .dl-play { font-size: 19px; font-weight: 700; padding: 11px 22px 11px 16px; }
+  .dl-play svg { width: 22px; height: 22px; }
+}
+/* the projector's height is what limits the scale: keep the spacing tight there */
+@media (min-width: 761px) and (max-height: 980px) {
+  .show-hello { margin-bottom: 14px; }
+  .show-title { margin-top: 14px; }
+  .show-features { margin-top: 18px; }
+  .show-features li { padding: 10px 4px; }
+}
+html[data-tone="light"] .ft-text,
+html[data-tone="light"] .show-label { color: rgb(var(--fg)); font-weight: 700; }
+html[data-tone="light"] .dl-sub { color: rgb(var(--fg) / .9); }
+html[data-tone="light"] .show-features,
+html[data-tone="light"] .show-features li { border-color: rgb(var(--hi-400) / .5); }
+html[data-tone="light"] .ft-icon { color: rgb(var(--hi-300)); border-color: rgb(var(--hi-400) / .7); border-width: 2px; }
+
+/* wide screens: the QR box in its own column, sized for the larger type */
+@media (min-width: 1280px) and (min-height: 600px) {
+  .show-copy { grid-template-columns: 780px 420px; column-gap: 60px; }
+  .show-copy > .show-dl { grid-row: 1 / span 4; }
+  .show-dl { margin: 0; padding: 30px 32px 32px; }
+  .dl-title { font-size: 32px; line-height: 1.35; }
+  .dl-qr { width: 300px; height: 300px; padding: 16px; margin-top: 20px; }
+  .dl-sub { margin-top: 18px; font-size: 21px; }
+  .dl-play { margin-top: 18px; font-size: 20px; padding: 13px 24px 13px 18px; }
+}
+@media (min-width: 1280px) and (min-height: 600px) {
+  .show-grid { gap: clamp(40px, 3vw, 64px); }
+  .show-copy { column-gap: 48px; }
+}
+.dl-sub { text-wrap: balance; }
+@media (min-width: 1280px) and (min-height: 600px) {
+  .show-copy { grid-template-columns: 780px 460px; }   /* the Play link stays inside the box */
+}
