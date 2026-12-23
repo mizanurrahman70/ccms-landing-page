@@ -1,31 +1,38 @@
 /* =========================================================
    Fit to screen
-   At the ceremony the page is shown in a browser window on a projector or TV, where the
-   window is often much shorter than the screen (title bar, tabs, taskbar). Nothing may be
-   cut off there: the guest card, the launch button, the feature list and the QR code must
-   all be on screen without scrolling. When the content is taller than the window, this
-   shrinks it (CSS zoom, so it stays sharp) just enough to fit; it never enlarges past the
-   size the stylesheet chose. Small screens (single column) scroll as usual.
+   At the ceremony the page is shown in a browser window on a projector or a 70-inch TV.
+   Everything must be on screen without scrolling (the guest card, the launch button, the
+   feature list, the QR code), and as large as the screen allows so it reads from the back
+   of the hall. This scales the content (CSS zoom, so text stays sharp) to the largest size
+   that still fits the window: it shrinks on a short window and grows on a big one.
+   Small screens (single column) keep their own layout and scroll as usual.
    ========================================================= */
 (function () {
   'use strict';
-  var MIN = 0.55;                                   // never smaller than this: past it, scrolling is better
+  var MIN = 0.55;            // never smaller than this: past it, scrolling is better
+  var MAX = 1.8;             // never larger than this, however big the screen
+  var EDGE = 16;             // keep this much clear of the window's left and right edges
   var wide = window.matchMedia('(min-width: 861px)');
   var lp = document.querySelector('.lp');
   var parts = lp ? lp.querySelectorAll('.lp-head, .lp-hero, .lp-foot') : [];
   var overlay = document.getElementById('launchOverlay');
   var show = overlay && overlay.querySelector('.lx-show');
   var copy = overlay && overlay.querySelector('.show-copy');
+  var slot = overlay && overlay.querySelector('.phone-slot');
 
   function setZoom(els, z) {
     for (var i = 0; i < els.length; i++) els[i].style.zoom = z == null ? '' : String(z);
+  }
+  function inside(el) {
+    var r = el.getBoundingClientRect();
+    return r.left >= EDGE - 1 && r.right <= window.innerWidth - EDGE + 1;
   }
   /* largest zoom in [MIN, max] for which fits() holds; a few layouts, only on resize */
   function search(els, max, fits) {
     setZoom(els, max);
     if (fits()) return max;
     var lo = MIN, hi = max;
-    for (var i = 0; i < 9; i++) {
+    for (var i = 0; i < 10; i++) {
       var mid = (lo + hi) / 2;
       setZoom(els, mid);
       if (fits()) lo = mid; else hi = mid;
@@ -39,15 +46,22 @@
     setZoom(parts, null);
     if (!wide.matches) return;
     var H = window.innerHeight;
-    search(parts, 1, function () { return lp.getBoundingClientRect().height <= H + 1; });
+    var copyCol = lp.querySelector('.lp-copy'), phone = lp.querySelector('.pm');
+    lp.style.minHeight = '0';      // measure the content itself, not the full-height page
+    search(parts, MAX, function () {
+      return lp.getBoundingClientRect().height <= H + 1 &&
+        (!copyCol || inside(copyCol)) && (!phone || inside(phone));
+    });
+    lp.style.minHeight = '';
   }
 
   function fitShowcase() {
     if (!copy || overlay.hidden) return;
     copy.style.zoom = '';
     if (!wide.matches) return;
-    var pref = parseFloat(getComputedStyle(copy).zoom) || 1;   // the size the stylesheet chose for this screen
-    search([copy], pref, function () { return show.scrollHeight <= show.clientHeight + 1; });
+    search([copy], MAX, function () {
+      return show.scrollHeight <= show.clientHeight + 1 && inside(copy) && (!slot || inside(slot));
+    });
   }
 
   function fitAll() { fitLanding(); fitShowcase(); }

@@ -728,3 +728,21 @@ p { margin: 0; }
   .lp-foot { font-size: 17px; }
   .pm { --pw: 380px; }
 }
+
+/* "শুভ উদ্বোধন" and "শুভ উদ্বোধন করবেন": larger, to read from the back of the hall
+   (js/fit.js shrinks the page as a whole if a short window needs it) */
+.lp-kicker { font-size: 28px; font-weight: 700; }
+.lp-kicker::before { width: 56px; height: 2px; }
+.guest-role { font-size: 24px; font-weight: 600; }
+@media (min-width: 1600px) and (min-height: 880px) {
+  .lp-kicker { font-size: 34px; }
+  .guest-role { font-size: 28px; }
+}
+@media (min-width: 1900px) and (min-height: 1040px) {
+  .lp-kicker { font-size: 38px; }
+  .guest-role { font-size: 32px; }
+}
+@media (max-width: 560px) {
+  .lp-kicker { font-size: 22px; }
+  .guest-role { font-size: 20px; }
+}
