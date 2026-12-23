@@ -381,3 +381,64 @@ body.no-scroll > main { visibility: hidden; transition: visibility 0s .55s; }
   .show-label { font-size: 24px; gap: 14px; padding-right: 26px; }
   .show-logo { width: 58px; height: 58px; }
 }
+
+/* =========================================================
+   Light showcase (light themes: data-tone="light" on <html>, set by js/theme-core.js)
+   The ceremony stays a dark theatre, since its light needs the dark. As the phone
+   comes out, the stage brightens to warm white and the introduction is set in
+   near-black ink: on a projector a dark stage washes out to grey and its pale
+   text can't be read from the back of the hall.
+   ========================================================= */
+html[data-tone="light"] .lx-bg::before {
+  background:
+    radial-gradient(60% 75% at 28% 50%, rgb(var(--ac-500) / .10), rgb(var(--ac-500) / 0)),
+    linear-gradient(180deg, #FFFFFF 0%, #F8F6EF 55%, #EEEBE1 100%);
+}
+html[data-tone="light"] .lx-spot { background: radial-gradient(55% 60% at 50% -8%, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+html[data-tone="light"] .lx-bg::after { opacity: 0; }
+html[data-tone="light"] .lx-sky { filter: saturate(1.6); }
+
+html[data-tone="light"] .lx-show {
+  --fg: 20 26 22;                 /* ink: 16:1 on the stage */
+  --glass: 255 255 255;
+  --hi-300: 92 70 22;             /* dark gold for small accents: 7:1 */
+  --hi-400: 150 118 48;           /* hairlines */
+  --hi-500: 176 140 62;
+  --on-hi: 42 31 8;
+  --hi-metal: linear-gradient(135deg, #C9A04E 0%, #F6E3AE 30%, #E0BE6E 55%, #FBEFCB 75%, #C29A4A 100%);
+  --hi-text: linear-gradient(180deg, rgb(var(--ac-500)) 0%, rgb(var(--ac-600)) 100%);   /* the accent line in the theme colour, deep enough to read */
+  color: rgb(var(--fg));
+}
+html[data-tone="light"] .phone-aura { background: radial-gradient(closest-side, rgb(var(--ac-500) / .16), rgb(var(--hi-500) / .06) 55%, rgb(var(--hi-500) / 0)); }
+html[data-tone="light"] .phone-floor { background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
+html[data-tone="light"] .hello-wrap { filter: drop-shadow(0 6px 12px rgba(80,60,20,.22)); }
+html[data-tone="light"] .show-label {
+  color: rgb(var(--fg)); background: rgba(255,255,255,.85); border-color: rgb(var(--hi-400) / .4);
+  box-shadow: 0 6px 18px -10px rgba(0,0,0,.25);
+}
+html[data-tone="light"] .show-desc { color: rgb(var(--fg) / .9); font-weight: 500; }
+html[data-tone="light"] .show-features,
+html[data-tone="light"] .show-features li { border-color: rgb(var(--hi-400) / .35); }
+html[data-tone="light"] .ft-icon { background: #fff; border-color: rgb(var(--hi-400) / .5); }
+html[data-tone="light"] .ft-text { color: rgb(var(--fg) / .88); font-weight: 600; }
+html[data-tone="light"] .show-features li.is-on .ft-text { color: rgb(var(--fg)); }
+html[data-tone="light"] .show-dl {
+  background: rgba(255,255,255,.9); border-color: rgb(var(--hi-400) / .4);
+  box-shadow: 0 14px 30px -18px rgba(0,0,0,.3);
+}
+html[data-tone="light"] .dl-qr { box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 8px 18px -10px rgba(0,0,0,.35); }
+html[data-tone="light"] .dl-sub { color: rgb(var(--fg) / .78); }
+html[data-tone="light"] .dl-play { color: #fff; background: rgb(var(--ac-600)); }
+html[data-tone="light"] .dl-play:hover { background: rgb(var(--ac-500)); }
+/* the close button: light on the dark ceremony, dark on the bright showcase */
+html[data-tone="light"] .lx.is-showcase .lx-close {
+  color: #1d241f; background: rgba(255,255,255,.88); border-color: rgba(0,0,0,.14);
+  box-shadow: 0 6px 16px -8px rgba(0,0,0,.3);
+}
+
+/* Larger reading sizes for the hall; js/fit.js shrinks the column if a short window needs it */
+.ft-text { font-size: 19px; }
+.show-desc { font-size: clamp(17px, 1.4vw, 20px); }
+.dl-title { font-size: 22px; }
+.dl-sub { font-size: 15.5px; }
+.dl-qr { width: 132px; height: 132px; }

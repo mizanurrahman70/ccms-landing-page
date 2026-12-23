@@ -27,7 +27,7 @@
     { id: 'sky',    name: 'আকাশ',     bg: '#F1F6FB', accent: '#1F5FA8', hi: '#9A7A35' },
     { id: 'lavender', name: 'বেগুনি', bg: '#F6F2FB', accent: '#5B3A9A', hi: '#9A7A35' }
   ];
-  var DEFAULT = 'forest';
+  var DEFAULT = 'ivory';   /* light: reads best on a projector across the hall */
 
   /* ---------- colour helpers (sRGB 0–255 arrays) ---------- */
   function parseHex(h) {
@@ -244,7 +244,9 @@
       }
       style.textContent = themeCss('custom', choice.bg, choice.accent, choice.hi);
     } else if (style) style.parentNode.removeChild(style);
-    html.style.colorScheme = lum(parseHex(base.bg)) > 0.4 ? 'light' : 'dark';
+    var tone = lum(parseHex(base.bg)) > 0.4 ? 'light' : 'dark';
+    html.style.colorScheme = tone;
+    html.setAttribute('data-tone', tone);   /* a light theme also gets a light showcase (css/launch.css) */
     html.setAttribute('data-theme', choice.id);
     setCanvasBase(base.bg, base.accent, base.hi);
     return choice;
@@ -282,7 +284,7 @@
     /* node js/theme-core.js → the generated preset blocks of css/themes.css */
     if (require.main === module) {
       PRESETS.forEach(function (p) {
-        if (p.id === DEFAULT) return;
+        if (p.id === 'forest') return;   // its tokens are the hand-tuned :root of css/styles.css
         var t = derive(p.bg, p.accent, p.hi);
         console.log('/* ' + p.name + ' — body text ' + contrast(t.fg, t['bg-950']).toFixed(1) + ':1, button label ' +
           contrast(t['on-ac'], t['btn-2']).toFixed(1) + ':1, badge ' + contrast(t['on-hi'], t['hi-500']).toFixed(1) + ':1 */');
