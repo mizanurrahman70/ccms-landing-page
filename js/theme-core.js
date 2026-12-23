@@ -293,6 +293,8 @@
     }
   } else {
     root.CCMSTheme = api;
-    api.current = apply(load());
+    /* the event runs on the default theme only: a theme saved earlier on this browser is ignored
+       (the picker, js/theme.js, is not loaded). To offer the choice again: apply(load()) and load the picker. */
+    api.current = apply({ id: DEFAULT });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
