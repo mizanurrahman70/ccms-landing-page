@@ -731,18 +731,25 @@ p { margin: 0; }
 
 /* "শুভ উদ্বোধন" and "শুভ উদ্বোধন করবেন": larger, to read from the back of the hall
    (js/fit.js shrinks the page as a whole if a short window needs it) */
-.lp-kicker { font-size: 28px; font-weight: 700; }
-.lp-kicker::before { width: 56px; height: 2px; }
-.guest-role { font-size: 24px; font-weight: 600; }
+.lp-kicker { /* about 75% of the title (সিসিএমএস মোবাইল অ্যাপ), in the same typeface */
+  font-family: var(--display); font-weight: 700; line-height: 1.3;
+  font-size: clamp(32px, 3.9vw, 57px);
+}
+.lp-kicker::before { width: 64px; height: 2px; }
+@media (max-height: 760px) and (min-width: 861px) { .lp-kicker { font-size: clamp(30px, 3.45vw, 46px); } }
+.guest-role { /* same type as the secretary's name below it; only the colour (gold) differs */
+  font-family: var(--display); font-weight: 700; line-height: 1.35;
+  font-size: clamp(24px, 2.1vw, 30px);
+}
 @media (min-width: 1600px) and (min-height: 880px) {
-  .lp-kicker { font-size: 34px; }
-  .guest-role { font-size: 28px; }
+  .lp-kicker { font-size: 57px; }
+  .guest-role { font-size: 36px; }
 }
 @media (min-width: 1900px) and (min-height: 1040px) {
-  .lp-kicker { font-size: 38px; }
-  .guest-role { font-size: 32px; }
+  .lp-kicker { font-size: 66px; }
+  .guest-role { font-size: 42px; }
 }
 @media (max-width: 560px) {
-  .lp-kicker { font-size: 22px; }
-  .guest-role { font-size: 20px; }
+  .lp-kicker { font-size: clamp(27px, 7.9vw, 35px); }
+  .guest-role { font-size: 23px; }
 }
