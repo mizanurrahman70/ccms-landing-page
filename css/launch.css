@@ -539,3 +539,25 @@ html[data-tone="light"] .ft-icon { color: rgb(var(--hi-300)); border-color: rgb(
 @media (min-width: 1280px) and (min-height: 600px) {
   .show-copy { grid-template-columns: 780px 460px; }   /* the Play link stays inside the box */
 }
+
+/* =========================================================
+   Whiter background (light themes), for contrast on the projector
+   A washed-out projector turns tinted backgrounds grey and lowers the contrast
+   of the text on them. The base is near white, and the green glows, the edge
+   shading and the grain are softened so they no longer tint it.
+   ========================================================= */
+html[data-tone="light"] .lp-bg {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgb(var(--ac-600) / .07) 0%, rgb(var(--ac-600) / 0) 55%),
+    linear-gradient(180deg, #FFFFFF 0%, #FEFDFB 50%, #F9F7F2 100%);
+}
+html[data-tone="light"] .lp-light { opacity: .22; }
+html[data-tone="light"] .lp-vignette { opacity: .3; }
+html[data-tone="light"] .lp-horizon { opacity: .5; }
+html[data-tone="light"] .lp-grain { opacity: .015; }
+
+html[data-tone="light"] .lx-bg::before {
+  background:
+    radial-gradient(60% 75% at 28% 50%, rgb(var(--ac-500) / .04), rgb(var(--ac-500) / 0)),
+    linear-gradient(180deg, #FFFFFF 0%, #FEFDFB 55%, #F9F7F2 100%);
+}
