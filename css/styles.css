@@ -185,7 +185,7 @@ p { margin: 0; }
 .lp-logo img { width: 100%; height: 100%; object-fit: contain; }
 .lp-brand-text { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .lp-org { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.3; color: rgb(var(--fg)); }
-.lp-ministry { font-family: var(--display); font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; line-height: 1.4; color: rgb(var(--hi-300)); }
+.lp-ministry { font-family: var(--display); font-size: clamp(20px, 2vw, 28px); font-weight: 600; line-height: 1.4; color: rgb(var(--hi-300)); }
 
 /* =========================================================
    Hero
@@ -207,7 +207,7 @@ p { margin: 0; }
 /* Label: the one place with tracking — it sits on a hairline, not a matra-heavy word */
 .lp-kicker {
   display: inline-flex; align-items: center; gap: 14px; margin-bottom: 18px;
-  font-size: 15px; font-weight: 600; line-height: 1.4; color: rgb(var(--hi-400));
+  font-size: 19px; font-weight: 600; line-height: 1.4; color: rgb(var(--hi-400));
 }
 .lp-kicker::before {
   content: ""; width: 44px; height: 1px; background: linear-gradient(90deg, rgb(var(--hi-400) / 0), rgb(var(--hi-400)));
@@ -366,7 +366,7 @@ p { margin: 0; }
   background: var(--hi-metal);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 20px -8px rgba(0,0,0,.7);
 }
-.guest-role { font-size: 15px; font-weight: 500; line-height: 1.4; color: rgb(var(--hi-400)); }
+.guest-role { font-size: 18px; font-weight: 500; line-height: 1.4; color: rgb(var(--hi-400)); }
 .guest-name {
   margin: 6px 0 0; font-family: var(--display); font-weight: 700;
   font-size: clamp(24px, 2.1vw, 30px); line-height: 1.35; color: rgb(var(--fg));
@@ -375,8 +375,8 @@ p { margin: 0; }
 .guest-rule::before, .guest-rule::after { content: ""; width: 48px; height: 1px; background: linear-gradient(90deg, rgb(var(--hi-400) / 0), rgb(var(--hi-500))); }
 .guest-rule::after { transform: scaleX(-1); }
 .guest-rule span { width: 6px; height: 6px; transform: rotate(45deg); background: rgb(var(--hi-400)); }
-.guest-title { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.4; color: rgb(var(--hi-300)); }
-.guest-org { margin-top: 2px; font-size: 16px; line-height: 1.5; color: rgb(var(--fg) / .82); }
+.guest-title { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.4; color: rgb(var(--hi-300)); }
+.guest-org { margin-top: 2px; font-size: 20px; line-height: 1.5; color: rgb(var(--fg) / .82); }
 
 /* =========================================================
    Responsive
@@ -405,9 +405,9 @@ p { margin: 0; }
   .lp-head { gap: 10px; }
   .lp-logo { width: 52px; height: 52px; }
   .lp-org { font-size: 17px; }
-  .lp-ministry { font-size: 14.5px; }
+  .lp-ministry { font-size: 15px; }
   .lp-hero { padding-top: 34px; gap: 48px; }
-  .lp-kicker { font-size: 14px; margin-bottom: 14px; }
+  .lp-kicker { font-size: 17px; margin-bottom: 14px; }
   .lp-title { font-size: clamp(36px, 10.5vw, 46px); }
   .lp-lead { font-size: 16.5px; margin-top: 16px; }
   .lp-date { margin: 0 0 16px; font-size: 17px; }
@@ -676,3 +676,55 @@ p { margin: 0; }
 .lp-center .lp-cta, .lp-copy > .lp-center .guest--inline + .lp-cta { margin-top: 32px; }
 @media (max-width: 640px) { .lp-center { align-self: stretch; } .lp-center .lp-cta { width: 100%; } }
 
+
+/* =========================================================
+   Big screens (projector / TV at the ceremony): everything grows
+   so it reads clearly from across the hall
+   ========================================================= */
+@media (min-width: 1600px) and (min-height: 880px) {
+  .lp { padding-top: 20px; padding-bottom: 24px; }
+  .lp-head, .lp-hero { max-width: 1480px; }
+  .lp-hero { padding-top: 8px; }
+  .lp-date { margin-bottom: 12px; }
+  .lp-kicker { margin-bottom: 6px; }
+  .guest--inline .guest-rule { margin: 8px 0 6px; }
+  .lp-center .lp-cta, .lp-copy > .lp-center .guest--inline + .lp-cta { margin-top: 24px; }
+  .lp-foot { padding-top: 12px; }
+  .lp-logo { width: 104px; height: 104px; }
+  .lp-org { font-size: 40px; }
+  .lp-ministry { font-size: 32px; }
+  .lp-kicker { font-size: 23px; }
+  .lp-title { font-size: 76px; line-height: 1.15; }
+  .lp-lead { font-size: 23px; }
+  .lp-date { font-size: 22px; }
+  .guest--inline { padding: 22px 48px 20px; }
+  .guest-role { font-size: 21px; }
+  .guest-name { font-size: 36px; }
+  .guest-title { font-size: 28px; }
+  .guest-org { font-size: 24px; }
+  .launch-btn { font-size: 44px; min-height: 96px; padding: 0 60px; }
+  .launch-icon { width: 68px; height: 68px; }
+  .lp-hint { font-size: 17px; }
+  .lp-foot { font-size: 16px; }
+  .pm { --pw: 340px; }
+}
+@media (min-width: 1900px) and (min-height: 1040px) {
+  .lp-head, .lp-hero { max-width: 1720px; }
+  .lp-logo { width: 120px; height: 120px; }
+  .lp-org { font-size: 46px; }
+  .lp-ministry { font-size: 36px; }
+  .lp-kicker { font-size: 26px; }
+  .lp-title { font-size: 88px; }
+  .lp-lead { font-size: 26px; }
+  .lp-date { font-size: 24px; }
+  .guest--inline { padding: 26px 56px 24px; }
+  .guest-role { font-size: 23px; }
+  .guest-name { font-size: 42px; }
+  .guest-title { font-size: 32px; }
+  .guest-org { font-size: 27px; }
+  .launch-btn { font-size: 50px; min-height: 108px; padding: 0 68px; }
+  .launch-icon { width: 76px; height: 76px; }
+  .lp-hint { font-size: 19px; }
+  .lp-foot { font-size: 17px; }
+  .pm { --pw: 380px; }
+}
